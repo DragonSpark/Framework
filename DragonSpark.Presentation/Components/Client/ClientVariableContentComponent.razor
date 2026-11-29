@@ -57,24 +57,29 @@ else
 		{
 			try
 			{
-				var input = await Input.On();
-				if (_input is not {} current || input.Success != current.Success
-				                             || !EqualityComparer<T?>.Default.Equals(input.Value, current.Value))
-				{
-					_input = input;
-					if (Ready.HasDelegate)
-					{
-						await Ready.Off(input);
-					}
-					else
-					{
-						StateHasChanged();
-					}	
-				}				
+				await Assign().On();
 			}
 			catch (Exception e) when (e is not OperationCanceledException)
 			{
 				await ErrorOccurred.Off();
+			}
+		}
+	}
+
+	async Task Assign()
+	{
+		var input = await Input.On();
+		if (_input is not {} current || input.Success != current.Success
+		                             || !EqualityComparer<T?>.Default.Equals(input.Value, current.Value))
+		{
+			_input = input;
+			if (Ready.HasDelegate)
+			{
+				await Ready.Off(input);
+			}
+			else
+			{
+				StateHasChanged();
 			}
 		}
 	}
