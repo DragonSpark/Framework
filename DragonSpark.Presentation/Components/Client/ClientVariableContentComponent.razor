@@ -9,7 +9,7 @@
 
 @inherits Components.ComponentBase
 
-<RecentContentComponent T="ProtectedBrowserStorageResult<T>?" @bind-Input="@_input" @bind-Input:after="OnAssigned">
+<RecentContentTrackingComponent T="ProtectedBrowserStorageResult<T>?" @bind-Input="@_input" @bind-Input:after="OnAssigned">
 	@if (_input is null)
 	{
 		@LoadingTemplate
@@ -22,7 +22,7 @@
 	{
 		@NotFoundTemplate
 	}
-</RecentContentComponent>
+</RecentContentTrackingComponent>
 
 @code {
 	ProtectedBrowserStorageResult<T>? _input;

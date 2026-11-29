@@ -7,7 +7,7 @@
 
 @inject RenderStateStore Render
 
-<RecentContentComponent Input="@_last" InputChanged="@_assign">
+<RecentContentTrackingComponent Input="@_last" InputChanged="@_assign">
 	@if (_exception is {} exception)
 	{
 		@ExceptionTemplate(exception)
@@ -20,4 +20,4 @@
 	{
 		@LoadingTemplate
 	}
-</RecentContentComponent>
+</RecentContentTrackingComponent>

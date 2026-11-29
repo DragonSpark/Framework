@@ -8,13 +8,14 @@
 
 @implements IDisposable
 
+@inject RecentContentTracker<T?> Tracker
 @inject RenderStateStore Render
 
 @typeparam T
 
-@if (_binding is not null)
+@if (_binding is {} binding)
 {
-	@ChildContent(_binding)
+	@ChildContent(binding)
 }
 else
 {
@@ -23,19 +24,22 @@ else
 
 @code
 {
-	readonly Switch   _requested = new();
-	Binding<T>?       _binding;
-	ComponentEntryKey _key;
+	readonly Switch    _requested = false;
+	Binding<T>?        _binding;
+	ComponentEntryKey? _key;
 
 	protected override async Task OnInitializedAsync()
 	{
-		if (Tracker.TryPop(new(this, Scope?.Scope ?? Qualifier), out var entry) && entry.Content is {} content)
+		if (Scope is {} scope)
 		{
-			_binding = new(content, RequestUpdate, Comparer);			
+			if (Tracker.TryPop(new(this, scope.Name ?? Qualifier), out var entry) && entry.Content is {} content)
+			{
+				_binding = new(content, RequestUpdate, Comparer);
+			}
+
+			_key = entry.Key;	
 		}
-
-		_key = entry.Key;
-
+		
 		if (Render >= RenderState.Connected)
 		{
 			var value = await DetermineValue().On();
@@ -72,8 +76,6 @@ else
 	[Parameter]
 	public RenderFragment LoadingTemplate { get; set; } = MinimalLoadingTemplate.Default;
 
-	[CascadingParameter]
-	public required IRecentContentTracker<T?> Tracker { get; set; } = EmptyRecentContentTracker<T?>.Default;
 	[CascadingParameter] ContentScope? Scope { get; set; }
 	
 	void RequestUpdate(T parameter)
@@ -121,6 +123,9 @@ else
 
 	public void Dispose()
 	{
-		Tracker.Execute(_key, _binding is {} b ? b.Value : default);
+		if (_key is {} key)
+		{
+			Tracker.Execute(key, _binding is {} b ? b.Value : default);	
+		}		
 	}
 }

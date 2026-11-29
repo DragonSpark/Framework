@@ -6,7 +6,7 @@
 
 @inherits StateViewBase<T>
 
-<RecentContentComponent @bind-Input="@_content">
+<RecentContentTrackingComponent @bind-Input="@_content">
 	@if (_content is {} content)
 	{
 		<VersionedComponent Version="@_version">@ChildContent(content)</VersionedComponent>
@@ -15,7 +15,7 @@
 	{
 		@LoadingTemplate
 	}
-</RecentContentComponent>
+</RecentContentTrackingComponent>
 
 @code
 {

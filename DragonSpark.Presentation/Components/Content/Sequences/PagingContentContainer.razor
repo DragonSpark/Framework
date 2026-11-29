@@ -5,7 +5,7 @@
 
 @inject IPaging<T> Paging
 
-<RecentContentComponent @bind-Input="@_last" @bind-Input:after="Assign">
+<RecentContentTrackingComponent @bind-Input="@_last" @bind-Input:after="Assign">
 	<ContentView TValue="IPages<T>" Content="@_subject" NotFoundTemplate="@NotFoundTemplate">
 		@HeaderTemplate?.Invoke(new(_error, _state))
 	
@@ -32,7 +32,7 @@
 
 		@FooterTemplate?.Invoke(new(_error, _state))
 	</ContentView>
-</RecentContentComponent>
+</RecentContentTrackingComponent>
 
 @code {
 

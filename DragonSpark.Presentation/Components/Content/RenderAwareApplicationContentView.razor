@@ -8,7 +8,7 @@
 
 @inherits ContentComponentBase<T>
 
-<RecentContentComponent T="T?" Input="@_last" InputChanged="@_changed">
+<RecentContentTrackingComponent T="T?" Input="@_last" InputChanged="@_changed">
 	<ApplicationContentView TValue="T" Content="@Content" Refreshed="@_load" Action="@ActivityReceiverContextAction.Existing" LoadingTemplate="@LoadingTemplate">
 		<ContentTemplate>
 			<DragonSpark.Presentation.Components.State.EnabledContainer Enabled="@Allow">
@@ -18,7 +18,7 @@
 			</DragonSpark.Presentation.Components.State.EnabledContainer>
 		</ContentTemplate>
 	</ApplicationContentView>
-</RecentContentComponent>
+</RecentContentTrackingComponent>
 
 @code {
 	RenderFragment    _fragment = _ => {};

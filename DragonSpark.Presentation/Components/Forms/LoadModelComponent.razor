@@ -11,7 +11,7 @@
 
 @inject ProblemLoadingState ProblemLoading
 
-<RecentContentComponent T="T" @bind-Input="@_model">
+<RecentContentTrackingComponent T="T" @bind-Input="@_model">
 	@if (_error.Get() is {} error)
 	{
 		@ExceptionTemplate(error)
@@ -24,7 +24,7 @@
 	{
 		@LoadingTemplate
 	}
-</RecentContentComponent>
+</RecentContentTrackingComponent>
 
 @code {
 	readonly Variable<Exception?> _error = new();
