@@ -1,0 +1,10 @@
+﻿@typeparam T
+
+@inject RecentContentTracker<T?> Tracker
+
+<CascadingValue TValue="IRecentContentTracker<T>" IsFixed="true" Value="@Tracker" ChildContent="@ChildContent" />
+
+@code {
+	[Parameter]
+	public required RenderFragment ChildContent { get; set; }
+}

@@ -11,20 +11,20 @@
 
 @inject ProblemLoadingState ProblemLoading
 
-<RecentContentComponent T="T" @bind-Input="@_model" />
-
-@if (_error.Get() is {} error)
-{
-	@ExceptionTemplate(error)
-}
-else if (_model is {} model)
-{
-	@ChildContent(model)
-}
-else
-{
-	@LoadingTemplate
-}
+<RecentContentComponent T="T" @bind-Input="@_model">
+	@if (_error.Get() is {} error)
+	{
+		@ExceptionTemplate(error)
+	}
+	else if (_model is {} model)
+	{
+		@ChildContent(model)
+	}
+	else
+	{
+		@LoadingTemplate
+	}
+</RecentContentComponent>
 
 @code {
 	readonly Variable<Exception?> _error = new();

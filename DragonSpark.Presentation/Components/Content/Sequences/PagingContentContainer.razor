@@ -5,34 +5,35 @@
 
 @inject IPaging<T> Paging
 
-<RecentContentComponent @bind-Input="@_last" @bind-Input:after="Assign"></RecentContentComponent>
-
-<ContentView TValue="IPages<T>" Content="@_subject" NotFoundTemplate="@NotFoundTemplate">
-	@HeaderTemplate?.Invoke(new(_error, _state))
+<RecentContentComponent @bind-Input="@_last" @bind-Input:after="Assign">
+	<ContentView TValue="IPages<T>" Content="@_subject" NotFoundTemplate="@NotFoundTemplate">
+		@HeaderTemplate?.Invoke(new(_error, _state))
 	
-	@if (_error is not null)
-	{
-		@ExceptionTemplate(_error)
-	}
-	else
-	{
-		if (_state == QueryRenderState.Loading)
+		@if (_error is not null)
 		{
-			@LoadingTemplate
-		}
-
-		if (_state == QueryRenderState.Empty && EmptyElementsTemplate is not null)
-		{
-			@EmptyElementsTemplate
+			@ExceptionTemplate(_error)
 		}
 		else
 		{
-			<CascadingValue TValue="IPageContainer<T>" Value="@this" IsFixed="true" ChildContent="@ChildContent(context)" />
-		}
-	}
+			if (_state == QueryRenderState.Loading)
+			{
+				@LoadingTemplate
+			}
 
-	@FooterTemplate?.Invoke(new(_error, _state))
-</ContentView>
+			if (_state == QueryRenderState.Empty && EmptyElementsTemplate is not null)
+			{
+				@EmptyElementsTemplate
+			}
+			else
+			{
+				<CascadingValue TValue="IPageContainer<T>" Value="@this" IsFixed="true" ChildContent="@ChildContent(context)" />
+			}
+		}
+
+		@FooterTemplate?.Invoke(new(_error, _state))
+	</ContentView>
+</RecentContentComponent>
+
 @code {
 
 	public IPages<T> Get(IPages<T> parameter) => Pagination?.Get(parameter) ?? parameter;

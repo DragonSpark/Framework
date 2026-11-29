@@ -6,16 +6,16 @@
 
 @inherits StateViewBase<T>
 
-<RecentContentComponent @bind-Input="@_content" />
-
-@if (_content is {} content)
-{
-	<VersionedComponent Version="@_version">@ChildContent(content)</VersionedComponent>
-}
-else
-{
-	@LoadingTemplate
-}
+<RecentContentComponent @bind-Input="@_content">
+	@if (_content is {} content)
+	{
+		<VersionedComponent Version="@_version">@ChildContent(content)</VersionedComponent>
+	}
+	else
+	{
+		@LoadingTemplate
+	}
+</RecentContentComponent>
 
 @code
 {
@@ -44,8 +44,8 @@ else
 	{
 		var previous = _content;
 		var current  = await Definition.On();
-		var content = await ComposeContent(current.Success ? current.Value : New.Get()).Off();
-		var result = !Comparer.Equals(previous, content);
+		var content  = await ComposeContent(current.Success ? current.Value : New.Get()).Off();
+		var result   = !Comparer.Equals(previous, content);
 		if (result)
 		{
 			_content = content;

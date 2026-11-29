@@ -8,23 +8,23 @@
 
 @inherits ContentComponentBase<T>
 
-<RecentContentComponent T="T?" Input="@_last" InputChanged="@_changed" />
-
-<ApplicationContentView TValue="T" Content="@Content" Refreshed="@_load" Action="@ActivityReceiverContextAction.Existing" LoadingTemplate="@LoadingTemplate">
-	<ContentTemplate>
-		<DragonSpark.Presentation.Components.State.EnabledContainer Enabled="@Allow">
-			<DragonSpark.Presentation.Components.Rendering.ShouldRenderComponent Enabled="@Allow">
-				<CascadingValue Value="context" ChildContent="@_fragment" IsFixed="true" />
-			</DragonSpark.Presentation.Components.Rendering.ShouldRenderComponent>
-		</DragonSpark.Presentation.Components.State.EnabledContainer>
-	</ContentTemplate>
-</ApplicationContentView>
+<RecentContentComponent T="T?" Input="@_last" InputChanged="@_changed">
+	<ApplicationContentView TValue="T" Content="@Content" Refreshed="@_load" Action="@ActivityReceiverContextAction.Existing" LoadingTemplate="@LoadingTemplate">
+		<ContentTemplate>
+			<DragonSpark.Presentation.Components.State.EnabledContainer Enabled="@Allow">
+				<DragonSpark.Presentation.Components.Rendering.ShouldRenderComponent Enabled="@Allow">
+					<CascadingValue Value="context" ChildContent="@_fragment" IsFixed="true" />
+				</DragonSpark.Presentation.Components.Rendering.ShouldRenderComponent>
+			</DragonSpark.Presentation.Components.State.EnabledContainer>
+		</ContentTemplate>
+	</ApplicationContentView>
+</RecentContentComponent>
 
 @code {
-	RenderFragment   _fragment = _ => {};
-	EventCallback<T> _load;
+	RenderFragment    _fragment = _ => {};
+	EventCallback<T>  _load;
 	EventCallback<T?> _changed;
-	T?               _last;
+	T?                _last;
 
 	protected override void OnInitialized()
 	{

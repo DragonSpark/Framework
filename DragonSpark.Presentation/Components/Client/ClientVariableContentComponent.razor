@@ -9,20 +9,20 @@
 
 @inherits Components.ComponentBase
 
-<RecentContentComponent T="ProtectedBrowserStorageResult<T>?" @bind-Input="@_input" @bind-Input:after="OnAssigned" />
-
-@if (_input is null)
-{
-	@LoadingTemplate
-}
-else if (_input is { Success: true } input)
-{
-	@ChildContent(input.Value)
-}
-else
-{
-	@NotFoundTemplate
-}
+<RecentContentComponent T="ProtectedBrowserStorageResult<T>?" @bind-Input="@_input" @bind-Input:after="OnAssigned">
+	@if (_input is null)
+	{
+		@LoadingTemplate
+	}
+	else if (_input is { Success: true } input)
+	{
+		@ChildContent(input.Value)
+	}
+	else
+	{
+		@NotFoundTemplate
+	}
+</RecentContentComponent>
 
 @code {
 	ProtectedBrowserStorageResult<T>? _input;

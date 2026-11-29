@@ -3,8 +3,6 @@
 @using DragonSpark.Compose
 @implements IDisposable
 
-@inject RecentContentTracker<T> Recent
-
 @if (ChildContent is not null)
 {
 	@ChildContent
@@ -15,7 +13,7 @@
 
 	protected override Task OnInitializedAsync()
 	{
-		var pop = Recent.TryPop(new(this, Scope?.Scope), out var entry);
+		var pop = Tracker.TryPop(new(this, Scope?.Scope), out var entry);
 		_key = entry.Key;
 		return pop ? InputChanged.Invoke(Input = entry.Content) : base.OnInitializedAsync();
 	}
@@ -31,10 +29,11 @@
 	[Parameter]
 	public EventCallback<T?> InputChanged { get; set; }
 
+	[CascadingParameter]
+	public required IRecentContentTracker<T?> Tracker { get; set; }	= EmptyRecentContentTracker<T?>.Default;
+
 	public void Dispose()
 	{
-		Recent.Execute(_key, Input);
+		Tracker.Execute(_key, Input);
 	}
-
-
 }

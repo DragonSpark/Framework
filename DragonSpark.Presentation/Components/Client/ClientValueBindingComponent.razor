@@ -8,7 +8,6 @@
 
 @implements IDisposable
 
-@inject RecentContentTracker<T?> Recent
 @inject RenderStateStore Render
 
 @typeparam T
@@ -22,7 +21,6 @@ else
 	@LoadingTemplate
 }
 
-
 @code
 {
 	readonly Switch   _requested = new();
@@ -31,7 +29,7 @@ else
 
 	protected override async Task OnInitializedAsync()
 	{
-		if (Recent.TryPop(new(this, Scope?.Scope ?? Qualifier), out var entry) && entry.Content is {} content)
+		if (Tracker.TryPop(new(this, Scope?.Scope ?? Qualifier), out var entry) && entry.Content is {} content)
 		{
 			_binding = new(content, RequestUpdate, Comparer);			
 		}
@@ -74,6 +72,8 @@ else
 	[Parameter]
 	public RenderFragment LoadingTemplate { get; set; } = MinimalLoadingTemplate.Default;
 
+	[CascadingParameter]
+	public required IRecentContentTracker<T?> Tracker { get; set; } = EmptyRecentContentTracker<T?>.Default;
 	[CascadingParameter] ContentScope? Scope { get; set; }
 	
 	void RequestUpdate(T parameter)
@@ -121,6 +121,6 @@ else
 
 	public void Dispose()
 	{
-		Recent.Execute(_key, _binding is {} b ? b.Value : default);
+		Tracker.Execute(_key, _binding is {} b ? b.Value : default);
 	}
 }
