@@ -15,7 +15,7 @@ public class DataList<T> : RadzenDataList<T>, IRefreshAware
 
 	protected override void OnInitialized()
 	{
-		_reload = new IgnoreEntryOperation(new Operation(ReloadBody), TimeSpan.FromSeconds(1));
+		_reload = new IgnoreEntryOperation(new Operation(ReloadBody));
 		base.OnInitialized();
 	}
 
