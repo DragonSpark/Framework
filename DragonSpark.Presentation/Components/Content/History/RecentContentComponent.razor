@@ -5,6 +5,11 @@
 
 @inject RecentContentTracker<T> Recent
 
+@if (ChildContent is not null)
+{
+	@ChildContent
+}
+
 @code {
 	ComponentEntryKey _key;
 
@@ -14,6 +19,9 @@
 		_key = entry.Key;
 		return pop ? InputChanged.Invoke(Input = entry.Content) : base.OnInitializedAsync();
 	}
+
+	[Parameter]
+	public RenderFragment? ChildContent { get; set; }	
 
 	[CascadingParameter] ContentScope? Scope { get; set; }
 

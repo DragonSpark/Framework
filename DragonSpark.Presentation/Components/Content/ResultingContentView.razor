@@ -7,17 +7,17 @@
 
 @inject RenderStateStore Render
 
-<RecentContentComponent @bind-Input="@_last" @bind-Input:after="Assign" />
-
-@if (_exception is {} exception)
-{
-	@ExceptionTemplate(exception)
-}
-else if (_fragment is {} fragment)
-{
-	@fragment
-}
-else
-{
-	@LoadingTemplate
-}
+<RecentContentComponent Input="@_last" InputChanged="@_assign">
+	@if (_exception is {} exception)
+	{
+		@ExceptionTemplate(exception)
+	}
+	else if (_fragment is {} fragment)
+	{
+		@fragment
+	}
+	else
+	{
+		@LoadingTemplate
+	}
+</RecentContentComponent>

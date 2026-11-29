@@ -7,97 +7,69 @@
 
 @inherits Templates.ManyActiveContentTemplateComponentBase<PageResult<T>>
 
-<ResultingContentView Content="@(_subject!)" LoadingTemplate="@LoadingTemplate" NotFoundTemplate="@NotFoundTemplate"
-                      ExceptionTemplate="@ExceptionTemplate" Rendering="@Rendering">
-    @if (context.Page.Length > 0)
-    {
-        <CascadingValue Value="context" ChildContent="@ChildContent(context)" />
-    }
-    else
-    {
-        @EmptyElementsTemplate
-    }
-</ResultingContentView>
+@if (_subject is {} subject)
+{
+	<ResultingContentView Content="@subject" NotFoundTemplate="@NotFoundTemplate"
+	                      ExceptionTemplate="@ExceptionTemplate" Rendering="@Rendering" LoadingTemplate="@LoadingTemplate">
+		@if (context.Page.Length > 0)
+		{
+			<CascadingValue Value="context" ChildContent="@ChildContent(context)" />
+		}
+		else
+		{
+			@EmptyElementsTemplate
+		}
+	</ResultingContentView>
+}
+else
+{
+	@NotFoundTemplate
+}
 
 @code {
-    IResulting<PageResult<T>?>? _subject;
+	IResulting<PageResult<T>?>? _subject;
 
-    [Parameter]
-    public required IPages<T> Input
-    {
-        get;
-        set
-        {
-            if (field != value)
-            {
-                field    = value;
-                _subject = null;
-            }
-        }
-    }
+	[Parameter]
+	public required IPages<T> Input { get; set; }
 
-    [Parameter]
-    public bool IncludeTotalCount
-    {
-        get;
-        set
-        {
-            if (field != value)
-            {
-                field    = value;
-                _subject = null;
-            }
-        }
-    }
+	[Parameter]
+	public bool IncludeTotalCount { get; set; }
 
-    [Parameter]
-    public string? OrderBy
-    {
-        get;
-        set
-        {
-            if (field != value)
-            {
-                field    = value;
-                _subject = null;
-            }
-        }
-    }
+	[Parameter]
+	public string? OrderBy { get; set; }
 
-    [Parameter]
-    public string? Filter
-    {
-        get;
-        set
-        {
-            if (field != value)
-            {
-                field    = value;
-                _subject = null;
-            }
-        }
-    }
+	[Parameter]
+	public string? Filter { get; set; }
 
-    [Parameter]
-    public Partition? Partition
-    {
-        get;
-        set
-        {
-            if (field != value)
-            {
-                field    = value;
-                _subject = null;
-            }
-        }
-    }
+	[Parameter]
+	public Partition? Partition { get; set; }
 
-    [Parameter]
-    public EventCallback<PageResult<T>> Rendering { get; set; }
+	[Parameter]
+	public EventCallback<PageResult<T>> Rendering { get; set; }
 
-    protected override void OnParametersSet()
-    {
-        base.OnParametersSet();
-        _subject ??= Input.Then().Bind(new PageInput(IncludeTotalCount, OrderBy, Filter, Partition).Stop(Stop)).Out()!;
-    }
+	public override Task SetParametersAsync(ParameterView parameters)
+	{
+		var changed = parameters.DidParameterChange(nameof(Input), Input)
+		              ||
+		              parameters.DidParameterChange(nameof(IncludeTotalCount), IncludeTotalCount)
+		              ||
+		              parameters.DidParameterChange(nameof(OrderBy), OrderBy)
+		              ||
+		              parameters.DidParameterChange(nameof(Filter), Filter)
+		              ||
+		              parameters.DidParameterChange(nameof(Partition), Partition);
+
+		if (changed)
+		{
+			_subject = null;
+		}
+
+		return base.SetParametersAsync(parameters);
+	}
+
+	protected override void OnParametersSet()
+	{
+		base.OnParametersSet();
+		_subject ??= Input.Then().Bind(new PageInput(IncludeTotalCount, OrderBy, Filter, Partition).Stop(Stop)).Out()!;
+	}
 }

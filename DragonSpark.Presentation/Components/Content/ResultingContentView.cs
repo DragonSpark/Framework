@@ -12,16 +12,18 @@ namespace DragonSpark.Presentation.Components.Content;
 
 partial class ResultingContentView<T> : ICompleted<T?>
 {
-	readonly Switch   _render = true, _first = false;
-	RenderFragment?   _fragment;
-	Worker?           _subject;
-	Workers<T?>       _workers = null!;
-	Exception?        _exception;
-	T?                _last;
+	readonly Switch  _render = true, _first = false;
+	EventCallback<T?> _assign;
+	RenderFragment?  _fragment;
+	Worker?          _subject;
+	Workers<T?>      _workers = null!;
+	Exception?       _exception;
+	T?               _last;
 
 	protected override void OnInitialized()
 	{
 		_workers = new Workers<T?>(this);
+		_assign  = Start.A.Callback<T?>(OnAssign).Hide();
 		base.OnInitialized();
 	}
 
@@ -30,11 +32,20 @@ partial class ResultingContentView<T> : ICompleted<T?>
 
 	protected override bool ShouldRender() => _render || !_render.Up();
 
-	[Parameter] public ICondition<None>? UpdateMonitor { get; set; }
-	[Parameter] public EventCallback<T> Rendering { get; set; }
-	[Parameter] public EventCallback<T> Rendered { get; set; }
-	[Parameter] public EventCallback<T> Refreshed { get; set; }
-	[Parameter] public bool ForceRender { get; set; }
+	[Parameter]
+	public ICondition<None>? UpdateMonitor { get; set; }
+
+	[Parameter]
+	public EventCallback<T> Rendering { get; set; }
+
+	[Parameter]
+	public EventCallback<T> Rendered { get; set; }
+
+	[Parameter]
+	public EventCallback<T> Refreshed { get; set; }
+
+	[Parameter]
+	public bool ForceRender { get; set; }
 
 	public override Task SetParametersAsync(ParameterView parameters)
 	{
@@ -65,9 +76,9 @@ partial class ResultingContentView<T> : ICompleted<T?>
 
 	protected override Task OnParametersSetAsync()
 	{
-		var @new = _subject is null;
+		var @new                           = _subject is null;
 		var (monitor, complete) = _subject ??= _workers.Get(Content);
-		
+
 		return monitor.IsCompleted
 			       ? complete.Get()
 			       : @new && (ForceRender || Render > RenderState.Default) &&
@@ -111,5 +122,11 @@ partial class ResultingContentView<T> : ICompleted<T?>
 	void Assign()
 	{
 		_fragment = CreateFragment(_last);
+	}
+
+	void OnAssign(T? parameter)
+	{
+		_last = parameter;
+		Assign();
 	}
 }
