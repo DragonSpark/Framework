@@ -1,3 +1,4 @@
+using DragonSpark.Composition;
 using DragonSpark.Model.Results;
 
 namespace DragonSpark.Application.AspNet.Security.Identity.Authentication.Initialization;
@@ -10,6 +11,7 @@ sealed class AuthenticationStateValue<T> : IResult<AuthenticationState<T>> where
 	public AuthenticationStateValue(AdaptedStateProvider provider)
 		: this(provider, AuthenticationState<T>.Default) {}
 
+	[Candidate(false)]
 	public AuthenticationStateValue(AdaptedStateProvider provider, AuthenticationState<T> @default)
 	{
 		_provider = provider;
