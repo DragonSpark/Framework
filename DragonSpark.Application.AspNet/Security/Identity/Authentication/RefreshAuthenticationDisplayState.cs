@@ -9,26 +9,30 @@ public sealed class RefreshAuthenticationDisplayState<T> : IDepending<ClaimsPrin
 {
 	readonly IClearAuthenticationState _clear;
 	readonly AuthenticationStore       _store;
+	readonly ISecurityUpdated<T>       _updated;
 
 	public RefreshAuthenticationDisplayState(IClearAuthenticationState clear, AuthenticationStore store)
+		: this(clear, store, SecurityUpdated<T>.Default) {}
+
+	public RefreshAuthenticationDisplayState(IClearAuthenticationState clear, AuthenticationStore store,
+	                                         ISecurityUpdated<T> updated)
 	{
-		_clear = clear;
-		_store = store;
+		_clear   = clear;
+		_store   = store;
+		_updated = updated;
 	}
 
 	public async ValueTask<bool> Get(ClaimsPrincipal parameter)
 	{
-		var previous = await _store.Off();
-		var number   = parameter.Number();
-		if (number is not null)
+		var previous = await _store.Off() as AuthenticationState<T>;
+
+		if (parameter.Number() is {} number)
 		{
-			_clear.Execute(number.Value);
+			_clear.Execute(number);
 		}
 
-		var next = await _store.Off();
-		var result = previous.User.IsAuthenticated() != next.User.IsAuthenticated()
-		             || previous.To<AuthenticationState<T>>().Profile?.SecurityStamp !=
-		             next.To<AuthenticationState<T>>().Profile?.SecurityStamp;
+		var next   = await _store.Off();
+		var result = previous is not null && next is AuthenticationState<T> n && _updated.Get(new(previous, n));
 		if (result)
 		{
 			_store.Execute(next);
