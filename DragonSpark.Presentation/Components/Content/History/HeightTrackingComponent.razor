@@ -1,6 +1,7 @@
 ﻿@using DragonSpark.Compose
 @using DragonSpark.Presentation.Environment.Browser.Document
 @using Microsoft.Extensions.Logging
+
 @implements IAsyncDisposable
 
 @inject ILogger<HeightTrackingComponent> Logger
@@ -24,13 +25,9 @@
 	{
 		try
 		{
-			if (_module is {} m)
+			if (_module is {} m && HeightTracker.TryPop(Navigation.Uri, out var entry) && entry is {} value and > 0)
 			{
-				var height = HeightTracker.TryPop(Navigation.Uri, out var entry) && entry is { } value and > 0
-					             ? value
-					             : 0;
-
-				await m.InvokeVoidAsync("setElementMinHeight", _containerRef, height, 500).Off();
+				await m.InvokeVoidAsync("setElementMinHeight", _containerRef, value, 250).Off();				
 			}
 		}
 		catch (Exception error)
