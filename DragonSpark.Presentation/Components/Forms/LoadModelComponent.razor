@@ -2,6 +2,7 @@
 @using DragonSpark.Model.Operations.Results.Stop
 @using DragonSpark.Model.Results
 @using DragonSpark.Model.Selection.Conditions
+@using DragonSpark.Presentation.Components.Content.History
 @using DragonSpark.Presentation.Components.Content.Templates
 
 @typeparam T where T : class
@@ -10,21 +11,23 @@
 
 @inject ProblemLoadingState ProblemLoading
 
-@if (_error.Get() is not null)
-{
-	@ExceptionTemplate(_error.Get().Verify())
-}
-else if (_model is not null)
-{
-	@ChildContent(_model)
-}
-else
-{
-	@LoadingTemplate
-}
+<RecentContentTrackingComponent T="T" @bind-Input="@_model">
+	@if (_error.Get() is {} error)
+	{
+		@ExceptionTemplate(error)
+	}
+	else if (_model is {} model)
+	{
+		@ChildContent(model)
+	}
+	else
+	{
+		@LoadingTemplate
+	}
+</RecentContentTrackingComponent>
 
 @code {
-	readonly IMutable<Exception?> _error = new Variable<Exception>();
+	readonly Variable<Exception?> _error = new();
 	T?                            _model;
 	EventCallback                 _load;
 

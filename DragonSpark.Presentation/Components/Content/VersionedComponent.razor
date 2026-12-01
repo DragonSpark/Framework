@@ -1,0 +1,9 @@
+﻿@ChildContent
+
+@code {
+	[Parameter, EditorRequired]
+	public required uint Version { get; set; }
+
+	[Parameter, EditorRequired]
+	public required RenderFragment ChildContent { get; set; }
+}

@@ -1,0 +1,49 @@
+﻿@using DragonSpark.Compose
+
+@typeparam T
+
+@implements IDisposable
+
+@inject RecentContentTracker<T?> Tracker
+
+@if (ChildContent is not null)
+{
+	@ChildContent
+}
+
+@code {
+	ComponentEntryKey? _key;
+
+	protected override Task OnInitializedAsync()
+	{
+		if (Scope is {} scope)
+		{
+			var pop = Tracker.TryPop(new(this, scope.Name), out var entry);
+			_key = entry.Key;
+			if (pop)
+			{
+				return InputChanged.Invoke(Input = entry.Content);
+			}
+		}	
+		return base.OnInitializedAsync();
+	}
+
+	[Parameter]
+	public required T? Input { get; set; }
+
+	[Parameter]
+	public EventCallback<T?> InputChanged { get; set; }
+
+	[Parameter]
+	public RenderFragment? ChildContent { get; set; }	
+
+	[CascadingParameter] ContentScope? Scope { get; set; }
+
+	public void Dispose()
+	{
+		if (_key is {} key)
+		{
+			Tracker.Execute(key, Input);	
+		}
+	}
+}

@@ -1,5 +1,6 @@
 ﻿@using DragonSpark.Compose
 @using DragonSpark.Model.Results
+@using DragonSpark.Presentation.Components.Content.History
 @using DragonSpark.Presentation.Components.Content.Templates
 @using DragonSpark.Presentation.Environment.Browser
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
@@ -8,23 +9,24 @@
 
 @inherits Components.ComponentBase
 
-@if (_input is null)
-{
-	@LoadingTemplate
-}
-else if (_input.Value.Success)
-{
-	@ChildContent(_input.Value.Value)
-}
-else
-{
-	@NotFoundTemplate
-}
+<RecentContentTrackingComponent T="ProtectedBrowserStorageResult<T>?" @bind-Input="@_input" @bind-Input:after="OnAssigned">
+	@if (_input is null)
+	{
+		@LoadingTemplate
+	}
+	else if (_input is { Success: true } input)
+	{
+		@ChildContent(input.Value)
+	}
+	else
+	{
+		@NotFoundTemplate
+	}
+</RecentContentTrackingComponent>
 
 @code {
-
 	ProtectedBrowserStorageResult<T>? _input;
-
+	
 	[Parameter]
 	public required IClientVariable<T> Input { get; set; }
 
@@ -55,15 +57,7 @@ else
 		{
 			try
 			{
-				_input = await Input.On();
-				if (Ready.HasDelegate)
-				{
-					await Ready.Off(_input.Value);
-				}
-				else
-				{
-					StateHasChanged();
-				}
+				await Assign().On();
 			}
 			catch (Exception e) when (e is not OperationCanceledException)
 			{
@@ -71,4 +65,25 @@ else
 			}
 		}
 	}
+
+	async Task Assign()
+	{
+		var input = await Input.On();
+		if (_input is not {} current || input.Success != current.Success
+		                             || !EqualityComparer<T?>.Default.Equals(input.Value, current.Value))
+		{
+			_input = input;
+			if (Ready.HasDelegate)
+			{
+				await Ready.Off(input);
+			}
+			else
+			{
+				StateHasChanged();
+			}
+		}
+	}
+
+	Task OnAssigned() => _input is {} input ? Ready.Invoke(input) : Task.CompletedTask;
+
 }

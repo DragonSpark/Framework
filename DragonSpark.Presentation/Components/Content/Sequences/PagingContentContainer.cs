@@ -7,13 +7,13 @@ using Radzen;
 
 namespace DragonSpark.Presentation.Components.Content.Sequences;
 
-partial class PagingContentContainer<T> : IPageContainer<T>, IDisposable
+partial class PagingContentContainer<T> : IPageContainer<T>
 {
 	readonly Variable<QueryRenderState> _state = new();
 	Exception?                          _error;
 	IPages<T>?                          _subject;
-	PageStatus<T>?                       _last;
-
+	PageStatus<T>?                      _last;
+	
 	[Parameter]
 	public EventCallback<QueryRenderState> Changed { get; set; }
 
@@ -29,16 +29,8 @@ partial class PagingContentContainer<T> : IPageContainer<T>, IDisposable
 		{
 			_subject = Paging.Get(new(this, Content.Verify(), Compose));
 			_error   = null;
-			if (Recent.TryPop(new(this, Scope?.Scope), out var entry) && entry is PageStatus<T> status)
-			{
-				await Get(status).Off();
-			}
-			else
-			{
-				_state.Execute(QueryRenderState.Loading);
-				await Changed.Off(_state);
-			}
-			
+			_state.Execute(QueryRenderState.Loading);
+			await Changed.Off(_state);
 		}
 	}
 	
@@ -75,7 +67,7 @@ partial class PagingContentContainer<T> : IPageContainer<T>, IDisposable
 	{
 		_error = parameter;
 		_last  = null;
-		Recent.Execute(new(this, Scope?.Scope), null);
+		
 		await Update(null).On();
 		if (Parent is not null)
 		{
@@ -83,8 +75,5 @@ partial class PagingContentContainer<T> : IPageContainer<T>, IDisposable
 		}
 	}
 
-	public void Dispose()
-	{
-		Recent.Execute(new(this, Scope?.Scope), _last);
-	}
+	Task Assign() => _last is {} last ? Get(last).AsTask() : Task.CompletedTask;
 }

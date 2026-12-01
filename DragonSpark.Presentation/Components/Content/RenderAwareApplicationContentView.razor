@@ -1,38 +1,50 @@
 ﻿@using DragonSpark.Compose
 @using DragonSpark.Model.Operations.Results.Stop
 @using DragonSpark.Model.Results
+@using DragonSpark.Presentation.Components.Content.History
+@using DragonSpark.Presentation.Components.Content.Templates
 
 @typeparam T
 
 @inherits ContentComponentBase<T>
 
-<ApplicationContentView TValue="T" Content="@Content" Refreshed="@_load" Action="@ActivityReceiverContextAction.Existing">
-	<ContentTemplate>
-		<DragonSpark.Presentation.Components.State.EnabledContainer Enabled="@Allow">
-			<DragonSpark.Presentation.Components.Rendering.ShouldRenderComponent Enabled="@Allow">
-				<CascadingValue Value="context" ChildContent="@_fragment" IsFixed="true" />
-			</DragonSpark.Presentation.Components.Rendering.ShouldRenderComponent>
-		</DragonSpark.Presentation.Components.State.EnabledContainer>
-	</ContentTemplate>
-</ApplicationContentView>
+<RecentContentTrackingComponent T="T?" Input="@_last" InputChanged="@_changed">
+	<ApplicationContentView TValue="T" Content="@Content" Refreshed="@_load" Action="@ActivityReceiverContextAction.Existing" LoadingTemplate="@LoadingTemplate">
+		<ContentTemplate>
+			<DragonSpark.Presentation.Components.State.EnabledContainer Enabled="@Allow">
+				<DragonSpark.Presentation.Components.Rendering.ShouldRenderComponent Enabled="@Allow">
+					<CascadingValue Value="context" ChildContent="@_fragment" IsFixed="true" />
+				</DragonSpark.Presentation.Components.Rendering.ShouldRenderComponent>
+			</DragonSpark.Presentation.Components.State.EnabledContainer>
+		</ContentTemplate>
+	</ApplicationContentView>
+</RecentContentTrackingComponent>
 
 @code {
-	RenderFragment   _fragment = _ => {};
-	EventCallback<T> _load;
+	RenderFragment    _fragment = _ => {};
+	EventCallback<T>  _load;
+	EventCallback<T?> _changed;
+	T?                _last;
 
 	protected override void OnInitialized()
 	{
-		_load = Start.A.Callback<T>(OnLoad).Hide();
+		_load    = Start.A.Callback<T>(OnLoad).Hide();
+		_changed = Start.A.Callback<T?>(OnChange).Hide();
 		base.OnInitialized();
+	}
+
+	void OnChange(T? parameter)
+	{
+		_fragment = ChildContent(parameter);
 	}
 
 	Task OnLoad(T parameter)
 	{
 		if (Allow.Up())
 		{
-			if (Loaded.HasDelegate)
+			if (Refreshed.HasDelegate)
 			{
-				return Loaded.Invoke(parameter);
+				return Refreshed.Invoke(parameter);
 			}
 			StateHasChanged();
 		}
@@ -40,7 +52,7 @@
 	}
 
 	[Parameter]
-	public EventCallback<T> Loaded { get; set; }
+	public EventCallback<T> Refreshed { get; set; }
 
 	[Parameter]
 	public required Switch Allow { get; set; }
@@ -51,13 +63,16 @@
 	[Parameter]
 	public required RenderFragment<T?> ChildContent { get; set; }
 
+	[Parameter]
+	public virtual RenderFragment LoadingTemplate { get; set; } = DefaultLoadingTemplate.Default;
+
 	[Parameter, EditorRequired]
 	public required IStopAware<T?> Source { get; set; }
 
 	protected override async ValueTask<T?> GetContent()
 	{
-		var result = await Source.Off(Stop);
-		_fragment = ChildContent(result);
+		var result = _last = await Source.Off(Stop);
+		OnChange(result);
 		return result;
 	}
 

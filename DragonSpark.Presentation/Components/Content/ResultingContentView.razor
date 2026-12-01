@@ -6,17 +6,18 @@
 @inherits Templates.ActiveContentTemplateComponentBase<T>
 
 @inject RenderStateStore Render
-@inject RecentContentTracker Recent
 
-@if (_exception is {} exception)
-{
-	@ExceptionTemplate(exception)
-}
-else if (_fragment is {} fragment)
-{
-	@fragment
-}
-else
-{
-	@LoadingTemplate
-}
+<RecentContentTrackingComponent Input="@_last" InputChanged="@_assign">
+	@if (_exception is {} exception)
+	{
+		@ExceptionTemplate(exception)
+	}
+	else if (_fragment is {} fragment)
+	{
+		@fragment
+	}
+	else
+	{
+		@LoadingTemplate
+	}
+</RecentContentTrackingComponent>

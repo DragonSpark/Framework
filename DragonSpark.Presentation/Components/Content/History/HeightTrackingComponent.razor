@@ -1,12 +1,15 @@
 ﻿@using DragonSpark.Compose
 @using DragonSpark.Presentation.Environment.Browser.Document
+@using Microsoft.Extensions.Logging
+
 @implements IAsyncDisposable
 
+@inject ILogger<HeightTrackingComponent> Logger
 @inject IJSRuntime Runtime
 @inject NavigationManager Navigation
 @inject RecentHeightTracker HeightTracker
 
-<div @ref="_containerRef" class="application-content-wrapper" style="@_style">
+<div @ref="_containerRef" class="application-content-wrapper">
 	@ChildContent
 </div>
 
@@ -14,20 +17,28 @@
 	ElementReference    _containerRef;
 	IDisposable?        _registration;
 	IJSObjectReference? _module;
-	string?             _style;
 
 	[Parameter]
 	public required RenderFragment? ChildContent { get; set; }
 	
-	protected override void OnInitialized()
+	async void NavigationOnLocationChanged(object? sender, LocationChangedEventArgs e)
 	{
-		_registration = Navigation.RegisterLocationChangingHandler(OnLocationChanging);
-		_style        = HeightTracker.TryPop(Navigation.Uri, out var entry) && entry is {} height and > 0 ? $"min-height: {height}px;" : string.Empty;
+		try
+		{
+			if (_module is {} m && HeightTracker.TryPop(Navigation.Uri, out var entry) && entry is {} value and > 0)
+			{
+				await m.InvokeVoidAsync("setElementMinHeight", _containerRef, value, 250).Off();				
+			}
+		}
+		catch (Exception error)
+		{
+			Logger.LogWarning(error, "A problem was encountered while setting the minimal height of component");
+		}
 	}
 
 	async ValueTask OnLocationChanging(LocationChangingContext context)
 	{
-		if (_module is {} m && await m.InvokeAsync<double>("getElementHeight", _containerRef) is var height and > 0)
+		if (_module is {} m && await m.InvokeAsync<double>("getElementHeight", _containerRef).Off() is var height and > 0)
 		{
 			HeightTracker.Execute(new(Navigation.Uri, height));
 		}
@@ -37,6 +48,8 @@
 	{
 		if (firstRender)
 		{
+			_registration              =  Navigation.RegisterLocationChangingHandler(OnLocationChanging);
+			Navigation.LocationChanged += NavigationOnLocationChanged;
 			var reference = await Runtime.InvokeAsync<IJSObjectReference>("import", $"./{Assets.Path<HeightTrackingComponent>()}");
 			_module = new PolicyAwareJSObjectReference(reference);
 		}
@@ -44,19 +57,21 @@
 
 	public async ValueTask DisposeAsync()
 	{
+		Navigation.LocationChanged -= NavigationOnLocationChanged;
+		if (_module is {} module)
+		{
+			_module = null;
+			await module.DisposeAsync().Off();
+		}
+
 		if (_registration is IAsyncDisposable disposable)
 		{
+			_registration = null;
 			await disposable.DisposeAsync().Off();
 		}
 		else
 		{
 			_registration?.Dispose();
 		}
-
-		if (_module is not null)
-		{
-			await _module.DisposeAsync().Off();
-		}
 	}
-
 }

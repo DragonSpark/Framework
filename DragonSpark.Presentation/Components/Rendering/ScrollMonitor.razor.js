@@ -1,137 +1,167 @@
-// JavaScript Module for ScrollMonitor component (v2.33.15-production)
-const scrollCache = {};
-let activeNavigationId = 0;
-let activeRestorationId = 0;
-let lastRestoredTime = 0;
-let previousUrl = window.location.href;
+const positions = new Map();
+let activeUrl = window.location.href;
+let isPopstate = false;
 let isRestoring = false;
-let isBackForwardNav = false;
+let pendingRestoreUrl = null;
+let pendingRestoreY = null;
+let pendingEnhancedTimer = null;
+let restoreToken = 0;
+let rafScheduled = false;
+let desiredScrollY = null;
+let userHasScrolled = true;
+let restoreFinishedAt = 0;
+let activeResizeObserver = null;
+let activeSettleTimer = null;
 
 if ('scrollRestoration' in history) {
 	history.scrollRestoration = 'manual';
 }
 
-function saveCurrentScrollForUrl(url) {
-	if (isRestoring || Date.now() - lastRestoredTime < 500) return;
-
-	if (url) {
-		const currentY = window.scrollY;
-		if (currentY > 0 || typeof scrollCache[url] === 'undefined') {
-			scrollCache[url] = currentY;
-			try {
-				sessionStorage.setItem(`scroll_${url}`, currentY);
-			} catch (e) { }
-		}
-	}
+function maxScrollY() {
+	const h = document.documentElement ? document.documentElement.scrollHeight : 0;
+	return Math.max(0, h - window.innerHeight);
 }
 
-function getStoredScroll(url) {
-	if (typeof scrollCache[url] !== 'undefined') {
-		return scrollCache[url];
+function clearRestoreWatchers() {
+	if (activeResizeObserver) {
+		activeResizeObserver.disconnect();
+		activeResizeObserver = null;
 	}
-	try {
-		const saved = sessionStorage.getItem(`scroll_${url}`);
-		if (saved !== null) {
-			const val = parseFloat(saved);
-			scrollCache[url] = val;
-			return val;
-		}
-	} catch (e) { }
-	return undefined;
+	if (activeSettleTimer !== null) {
+		clearTimeout(activeSettleTimer);
+		activeSettleTimer = null;
+	}
+	if (pendingEnhancedTimer !== null) {
+		clearTimeout(pendingEnhancedTimer);
+		pendingEnhancedTimer = null;
+	}
+	pendingRestoreUrl = null;
+	pendingRestoreY = null;
+	desiredScrollY = null;
+	rafScheduled = false;
 }
 
-function processNavigation(currentUrl) {
-	if (currentUrl === previousUrl) return;
+function canSaveScroll() {
+	if (isRestoring) return false;
+	if (userHasScrolled) return true;
+	return (performance.now() - restoreFinishedAt) >= 250;
+}
 
+function save(url, y, reason) {
+	if (!url) return;
+	if (reason === 'scroll' && !canSaveScroll()) return;
+	positions.set(url, Math.max(0, Math.round(y)));
+}
+
+function scheduleScrollTo(targetY) {
+	desiredScrollY = Math.max(0, Math.round(targetY));
+	if (rafScheduled) return;
+	rafScheduled = true;
+
+	requestAnimationFrame(() => {
+		rafScheduled = false;
+		if (!isRestoring || desiredScrollY === null) return;
+		const goal = desiredScrollY;
+		if (Math.abs(Math.round(window.scrollY) - goal) > 1) {
+			window.scrollTo(0, goal);
+		}
+	});
+}
+
+function beginRestore(url, targetY) {
+	clearRestoreWatchers();
+	const token = ++restoreToken;
+	const goal = Math.max(0, Math.round(targetY));
 	isRestoring = true;
-	saveCurrentScrollForUrl(previousUrl);
-	previousUrl = currentUrl;
+	userHasScrolled = false;
 
-	const targetY = getStoredScroll(currentUrl);
-	const navId = ++activeNavigationId;
-
-	if (isBackForwardNav && typeof targetY !== 'undefined' && targetY > 5) {
-		performRestoration(targetY, navId);
-	} else {
-		window.scrollTo(0, 0);
-		lastRestoredTime = Date.now();
-		isRestoring = false;
+	if (Math.abs(Math.round(window.scrollY) - goal) > 1) {
+		window.scrollTo(0, goal);
 	}
 
-	isBackForwardNav = false;
+	scheduleScrollTo(goal);
+
+	if (typeof ResizeObserver !== 'undefined' && document.documentElement) {
+		activeResizeObserver = new ResizeObserver(() => {
+			if (token !== restoreToken || !isRestoring) return;
+			if (Math.abs(Math.round(window.scrollY) - goal) > 1 && maxScrollY() >= goal) {
+				scheduleScrollTo(goal);
+			}
+		});
+		activeResizeObserver.observe(document.documentElement);
+	}
+
+	activeSettleTimer = setTimeout(() => {
+		if (token !== restoreToken) return;
+		if (Math.abs(Math.round(window.scrollY) - goal) > 1) {
+			window.scrollTo(0, goal);
+		}
+		isRestoring = false;
+		restoreFinishedAt = performance.now();
+		clearRestoreWatchers();
+	}, 220);
 }
 
-// Proactive link click capture
-window.addEventListener('click', (e) => {
-	const anchor = e.target.closest('a');
-	if (!anchor) return;
-	const href = anchor.getAttribute('href');
-	if (!href || (href.startsWith('http') && !href.startsWith(window.location.origin)) || anchor.target === '_blank') {
+function onUrlChange(source) {
+	const nextUrl = window.location.href;
+	const fromPop = isPopstate;
+	isPopstate = false;
+
+	if (source === 'enhancedload' && pendingRestoreUrl && nextUrl === pendingRestoreUrl) {
+		const urlToRestore = pendingRestoreUrl;
+		const yToRestore = pendingRestoreY;
+		beginRestore(urlToRestore, yToRestore);
 		return;
 	}
-	isBackForwardNav = false;
-	saveCurrentScrollForUrl(previousUrl);
-}, { passive: true, capture: true });
 
-// Continuously monitor URL changes (handles Blazor SPA navigation seamlessly)
-setInterval(() => {
-	processNavigation(window.location.href);
-}, 50);
+	if (nextUrl === activeUrl) return;
 
-function performRestoration(targetY, navId) {
-	const restorationId = ++activeRestorationId;
-	isRestoring = true;
-	let stableFrames = 0;
-	let lastHeight = 0;
+	if (!fromPop && !isRestoring) {
+		save(activeUrl, window.scrollY, `before-${source}`);
+	}
 
-	const attemptRestoration = () => {
-		if (navId !== activeNavigationId || restorationId !== activeRestorationId) {
-			return;
-		}
+	activeUrl = nextUrl;
+	const storedY = positions.get(nextUrl);
 
-		const docHeight = document.documentElement.scrollHeight;
-		const clampedTarget = Math.max(0, Math.min(targetY, docHeight - window.innerHeight));
+	if (fromPop && typeof storedY === 'number') {
+		clearRestoreWatchers();
+		pendingRestoreUrl = nextUrl;
+		pendingRestoreY = storedY;
+		isRestoring = true;
+		userHasScrolled = false;
 
-		window.scrollTo(0, clampedTarget);
-		const currentY = window.scrollY;
-
-		if (docHeight === lastHeight && docHeight > 0) {
-			stableFrames++;
-		} else {
-			stableFrames = 0;
-			lastHeight = docHeight;
-		}
-
-		if ((Math.abs(currentY - clampedTarget) < 2 && stableFrames >= 15) || stableFrames > 60) {
-			window.scrollTo(0, clampedTarget);
-			lastRestoredTime = Date.now();
-			isRestoring = false;
-			return;
-		}
-
-		requestAnimationFrame(attemptRestoration);
-	};
-
-	requestAnimationFrame(() => requestAnimationFrame(attemptRestoration));
+		pendingEnhancedTimer = setTimeout(() => {
+			if (!pendingRestoreUrl || pendingRestoreUrl !== nextUrl) return;
+			const u = pendingRestoreUrl;
+			const y = pendingRestoreY;
+			beginRestore(u, y);
+		}, 60);
+	} else {
+		clearRestoreWatchers();
+		isRestoring = false;
+		userHasScrolled = false;
+		window.scrollTo(0, 0);
+	}
 }
 
-// Track scrolling on the current active URL
-window.addEventListener('scroll', () => {
-	if (isRestoring || Date.now() - lastRestoredTime < 500) return;
-	saveCurrentScrollForUrl(window.location.href);
-}, { passive: true, capture: true });
+function markUserIntent() {
+	userHasScrolled = true;
+}
 
-// Handle explicit browser back/forward buttons
-window.addEventListener('popstate', () => {
-	isBackForwardNav = true;
-	processNavigation(window.location.href);
-});
-
-const userInterrupt = () => {
-	if (Date.now() - lastRestoredTime < 400) {
-		activeRestorationId++;
-		isRestoring = false;
+window.addEventListener('wheel', markUserIntent, { passive: true });
+window.addEventListener('pointerdown', markUserIntent, { passive: true });
+window.addEventListener('touchstart', markUserIntent, { passive: true });
+window.addEventListener('keydown', (e) => {
+	if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'PageDown' || e.key === 'PageUp' || e.key === 'Home' || e.key === 'End' || e.key === ' ') {
+		markUserIntent();
 	}
-};
-window.addEventListener('wheel', userInterrupt, { passive: true, capture: true });
-window.addEventListener('touchstart', userInterrupt, { passive: true, capture: true });
+}, { passive: true });
+
+window.addEventListener('scroll', () => save(window.location.href, window.scrollY, 'scroll'), { passive: true });
+window.addEventListener('popstate', () => {
+	isPopstate = true;
+	onUrlChange('popstate');
+});
+document.addEventListener('enhancedload', () => {
+	onUrlChange('enhancedload');
+});
