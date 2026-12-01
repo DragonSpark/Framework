@@ -50,17 +50,25 @@ sealed class IgnoreEntryOperation : IOperation, ICommand, IDisposable
 			}
 			finally
 			{
-				var elapsed = DateTimeOffset.Now - captured;
-				if (elapsed < _duration)
+				if (_allowed)
 				{
-					_timer.Interval = (_duration - elapsed).TotalMilliseconds;
-					_timer.Start();
-				}
-				else
-				{
-					_active.Down();
+					Resume(captured);
 				}
 			}
+		}
+	}
+
+	void Resume(DateTimeOffset parameter)
+	{
+		var elapsed = DateTimeOffset.Now - parameter;
+		if (elapsed < _duration)
+		{
+			_timer.Interval = (_duration - elapsed).TotalMilliseconds;
+			_timer.Start();
+		}
+		else
+		{
+			_active.Down();
 		}
 	}
 
