@@ -10,7 +10,7 @@ public sealed class RelayRedirectResult : RedirectResult, IText
 
 	public RelayRedirectResult(string url) : this(url, DefaultCacheControl.Default) {}
 
-	public RelayRedirectResult(string url, TimeSpan expire) : this(url, CacheControl.Default.Get(expire)) {}
+	public RelayRedirectResult(string url, TimeSpan expire) : this(url, CacheControl.Default.Get(new(expire))) {}
 
 	public RelayRedirectResult(string url, string cacheControl) : base(url)
 	{
