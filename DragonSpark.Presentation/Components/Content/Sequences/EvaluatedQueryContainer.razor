@@ -9,7 +9,7 @@
 
 @if (_subject is {} subject)
 {
-	<ResultingContentView Content="@subject" NotFoundTemplate="@NotFoundTemplate"
+	<ResultingContentView T="PageResult<T>" Content="@subject" NotFoundTemplate="@NotFoundTemplate"
 	                      ExceptionTemplate="@ExceptionTemplate" Rendering="@Rendering" LoadingTemplate="@LoadingTemplate">
 		@if (context.Page.Length > 0)
 		{
