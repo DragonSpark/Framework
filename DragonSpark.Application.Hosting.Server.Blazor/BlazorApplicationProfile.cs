@@ -1,5 +1,4 @@
 ﻿using DragonSpark.Application.AspNet.Compose;
-using DragonSpark.Compose;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -9,7 +8,8 @@ sealed class BlazorApplicationProfile : ApplicationProfile
 {
 	public static BlazorApplicationProfile Default { get; } = new();
 
-	BlazorApplicationProfile() : this(DefaultServiceConfiguration.Default.Execute, _ => {}) {}
+	BlazorApplicationProfile()
+		: this(DefaultServiceConfiguration.Default.Execute, DefaultApplicationConfiguration.Default.Execute) {}
 
 	public BlazorApplicationProfile(Action<IApplicationBuilder> configure) : this(32, configure) {}
 
@@ -17,5 +17,5 @@ sealed class BlazorApplicationProfile : ApplicationProfile
 		: this(new DefaultServiceConfiguration(receive).Execute, configure) {}
 
 	public BlazorApplicationProfile(Action<IServiceCollection> services, Action<IApplicationBuilder> configure)
-		: base(services, Start.A.Command(configure).Append(DefaultApplicationConfiguration.Default)) {}
+		: base(services, configure) {}
 }

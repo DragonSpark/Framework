@@ -17,7 +17,7 @@ public static class Extensions
 			=> @this.Apply(new BlazorApplicationProfile(builder));
 
 		public ApplicationProfileContext WithBlazorServerApplication<T>(params Assembly[] additional)
-			=> @this.WithBlazorServerApplication<T>(_ => {}, additional);
+			=> @this.WithBlazorServerApplication<T>(DefaultApplicationConfiguration.Default.Execute, additional);
 
 		public ApplicationProfileContext WithBlazorServerApplication<T>(Action<IApplicationBuilder> builder,
 		                                                                params Assembly[] additional)
@@ -40,8 +40,8 @@ public static class Extensions
 			=> @this.Apply<T>(start, _ => {});
 
 		public Action<IApplicationBuilder> Apply<T>(Action<IApplicationBuilder> start,
-		                                            Action<IApplicationBuilder> post)
-			=> new ApplyBlazorApplication(start, new ApplyBlazorWebApplication<T>(@this, post)).Execute;
+		                                            Action<IApplicationBuilder> complete)
+			=> new ApplyBlazorApplication(start, new ApplyBlazorWebApplication<T>(@this, complete)).Execute;
 
 		public ICommand<RazorComponentsEndpointConventionBuilder> AsConfiguration()
 			=> new AddAdditionalAssemblies(@this);

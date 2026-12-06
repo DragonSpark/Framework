@@ -184,11 +184,9 @@ public static partial class Extensions
 
 	extension(BuildHostContext @this)
 	{
-		public BuildHostContext WithFrameworkConfigurations()
-			=> Configure.Default.Get(@this);
+		public BuildHostContext WithFrameworkConfigurations() => Configure.Default.Get(@this);
 
-		public ApplicationProfileContext Apply(IApplicationProfile profile)
-			=> new(@this, profile);
+		public ApplicationProfileContext Apply(IApplicationProfile profile) => new(@this, profile);
 	}
 
 	extension(IServiceCollection @this)

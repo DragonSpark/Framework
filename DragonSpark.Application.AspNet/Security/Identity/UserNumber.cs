@@ -21,16 +21,8 @@ sealed class UserNumber : ISelect<ClaimsPrincipal, uint?>
 	}
 
 	public uint? Get(ClaimsPrincipal parameter)
-	{
-		if (_application.Get(parameter))
-		{
-			var name = parameter.FindFirstValue(_claim);
-			if (name is not null && uint.TryParse(name, out var result))
-			{
-				return result;
-			}
-		}
-
-		return null;
-	}
+		=> _application.Get(parameter) && parameter.FindFirstValue(_claim) is {} name
+		                               && uint.TryParse(name, out var result)
+			   ? result
+			   : null;
 }
