@@ -1,0 +1,26 @@
+﻿@using DragonSpark.Application.Diagnostics
+@using DragonSpark.Model.Sequences
+@using DragonSpark.Presentation.Components.Content.Rendering
+@using DragonSpark.Presentation.Environment
+
+@inject IExceptionLogger Previous
+@inject RenderStateStore Render
+@inject IClientLibrariesReady Ready
+
+@ChildContent(_logger)
+
+@code {
+	IExceptionLogger _logger = null!;
+	protected override void OnInitialized()
+	{
+		_logger = Render > RenderState.Default ? new ClientLibraryAwareExceptionLogger(Previous, Ready, Libraries) : Previous;
+		base.OnInitialized();
+	}
+
+	[EditorRequired, Parameter]
+	public required RenderFragment<IExceptionLogger> ChildContent { get; set; }
+
+	[Parameter]
+	public Array<string> Libraries { get; set; } = DefaultClientLibraries.Default;
+
+}
