@@ -49,3 +49,12 @@ function scrollToFirstValidationMessage() {
 
     });
 }
+
+window.dragonSpark = window.dragonSpark || {};
+window.dragonSpark.ready = (paths) => paths.every(p => {
+	let cur = window;
+	for (const key of p.split('.')) {
+		if ((cur = cur?.[key]) == null) return false;
+	}
+	return true;
+});

@@ -1,0 +1,52 @@
+﻿@using DragonSpark.Compose
+@using DragonSpark.Model.Sequences
+@using DragonSpark.Presentation.Components.Content.Rendering
+
+@inherits Components.ComponentBase
+
+@inject RenderStateStore Render
+@inject IJSRuntime Runtime
+
+@if (_allowed)
+{
+	@ChildContent
+}
+else if (_failed)
+{
+	@NotReadyTemplate
+}
+
+@code {
+	bool _allowed = true, _failed;
+
+	protected override async Task OnInitializedAsync()
+	{
+		if (Render >= RenderState.Connected)
+		{
+			_allowed = false;
+
+			try
+			{
+				_allowed = await Runtime.InvokeAsync<bool>("dragonSpark.ready", Stop, [Libraries.Open()]).Off();
+				_failed  = !_allowed;
+			}
+			catch when (Stop.IsCancellationRequested)
+			{
+				_failed = true;
+			}
+			catch (JSException)
+			{
+				_failed = true;
+			}
+		}
+	}
+
+	[Parameter, EditorRequired]
+	public Array<string> Libraries { get; set; } = DefaultClientLibraries.Default;
+
+	[Parameter, EditorRequired]
+	public required RenderFragment ChildContent { get; set; }
+
+	[Parameter, EditorRequired]
+	public required RenderFragment NotReadyTemplate { get; set; }
+}
