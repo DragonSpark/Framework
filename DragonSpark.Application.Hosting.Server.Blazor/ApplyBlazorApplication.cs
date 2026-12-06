@@ -9,9 +9,5 @@ sealed class ApplyBlazorApplication : Commands<IApplicationBuilder>
 		: this(start, complete.Execute) {}
 
 	public ApplyBlazorApplication(Action<IApplicationBuilder> start, Action<IApplicationBuilder> complete)
-		: this(start, DefaultApplicationConfiguration.Default.Execute, complete) {}
-
-	public ApplyBlazorApplication(Action<IApplicationBuilder> start, Action<IApplicationBuilder> command,
-	                              Action<IApplicationBuilder> complete)
-		: base(start, command, complete) {}
+		: base(start, complete) {}
 }

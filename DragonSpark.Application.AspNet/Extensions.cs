@@ -15,6 +15,7 @@ using DragonSpark.Model.Operations;
 using DragonSpark.Model.Operations.Selection.Stop;
 using DragonSpark.Model.Operations.Stop;
 using DragonSpark.Model.Selection;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Forms;
@@ -27,6 +28,7 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Security.Claims;
 using Claim = System.Security.Claims.Claim;
 using IdentityUser = DragonSpark.Application.AspNet.Security.Identity.IdentityUser;
+using IMiddleware = DragonSpark.Application.AspNet.Middleware.IMiddleware;
 
 namespace DragonSpark.Application.AspNet;
 
@@ -34,10 +36,12 @@ partial class Extensions
 {
 	extension(IServiceCollection @this)
 	{
-		public IServiceCollection Primary<T>(Action<DbContextOptionsBuilder> configure, ushort size = 1024) where T : DbContext
+		public IServiceCollection Primary<T>(Action<DbContextOptionsBuilder> configure, ushort size = 1024)
+			where T : DbContext
 			=> PrimaryRegistrations<T>.Default.Parameter(@this.AddPooledDbContextFactory<T>(configure, size));
 
-		public IServiceCollection Register<T>(Action<DbContextOptionsBuilder> configure, ushort size = 1024) where T : DbContext
+		public IServiceCollection Register<T>(Action<DbContextOptionsBuilder> configure, ushort size = 1024)
+			where T : DbContext
 			=> GeneralConfiguration<T>.Default.Parameter(@this.AddPooledDbContextFactory<T>(configure, size));
 	}
 
@@ -180,4 +184,12 @@ partial class Extensions
 	/**/
 	public static T Update<T>(this T @this, ProcessUpdate parameter) where T : ExternalProcess
 		=> UpdateProcess.Default.Parameter(new(@this, parameter)).Process.To<T>();
+
+	/**/
+	extension(IApplicationBuilder @this)
+	{
+		public IApplicationBuilder Middleware<T>() where T : IMiddleware
+			=> @this.Use((context, @delegate)
+				             => context.RequestServices.GetRequiredService<T>().Get(context, @delegate));
+	}
 }
