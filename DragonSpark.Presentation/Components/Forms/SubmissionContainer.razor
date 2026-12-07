@@ -1,4 +1,4 @@
-﻿@using DragonSpark.Compose
+@using DragonSpark.Compose
 @using DragonSpark.Model.Results
 @using DragonSpark.Presentation.Components.Forms.Validation
 
@@ -13,7 +13,8 @@
 
     protected override void OnInitialized()
     {
-        _submit  = Start.A.Callback(Submit).UpdateActivity(Receiver).Handle(Exceptions);
+        var start = Start.A.Callback(Submit).UpdateActivity(Receiver).Handle(Exceptions);
+        _submit  = Monitor is {} monitor ? start.Monitoring(monitor) : start;
         _monitor = new(_submit, Allowed, _store);
         base.OnInitialized();
     }
@@ -23,6 +24,9 @@
 
     [Parameter, EditorRequired]
     public Switch? Allowed { get; set; }
+
+    [Parameter]
+    public required Switch? Monitor { get; set; }
 
     [Parameter]
     public EventCallback<SubmittingInput> Submitting { get; set; }

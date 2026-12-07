@@ -20,9 +20,5 @@ sealed class EnlistedScopes : IEnlistedScopes
 	}
 
 	[MustDisposeResource]
-	public Scope Get()
-	{
-		var enlisted = _context.Get();
-		return enlisted is not null ? new(enlisted, _empty) : _previous.Get();
-	}
+	public Scope Get() => _context.Get() is {} enlisted ? new(enlisted, _empty) : _previous.Get();
 }
