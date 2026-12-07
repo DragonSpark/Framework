@@ -1,11 +1,8 @@
 using DragonSpark.Compose;
 using DragonSpark.Model.Operations;
-using DragonSpark.Model.Results;
 using Medallion.Threading;
 using Medallion.Threading.SqlServer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
-using System.Data;
 
 namespace DragonSpark.Application.AspNet.Entities.Transactions;
 
@@ -46,24 +43,5 @@ public abstract class DistributedLock<T> : Runtime.IDistributedLock<T>
 		var name        = $"{_qualifier}_{_identifier(parameter)}";
 		var @lock       = new SqlDistributedLock(name, transaction);
 		return await @lock.AcquireAsync(cancellationToken: parameter).Off();
-	}
-}
-
-// TODO
-
-public interface ICurrentTransaction : IResult<IDbTransaction>;
-
-sealed class CurrentTransaction : ICurrentTransaction
-{
-	readonly IAmbientContext _context;
-
-	public CurrentTransaction(IAmbientContext context) => _context = context;
-
-	public IDbTransaction Get()
-	{
-		var context     = _context.Get().Verify("Ambient context is required for distributed lock.");
-		var transaction = context.Database.CurrentTransaction.Verify("A transaction is not applied to this context!");
-		var result      = transaction.GetDbTransaction();
-		return result;
 	}
 }
