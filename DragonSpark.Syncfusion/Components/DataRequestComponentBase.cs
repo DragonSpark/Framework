@@ -17,7 +17,7 @@ public class DataRequestTemplateComponentBase
 
 public class DataGridTemplateComponentBase<T> : DataRequestTemplateComponentBase
 {
-	[Parameter]
+	[Parameter, EditorRequired]
 	public Guid Id { get; set; }
 
 	[Parameter]
