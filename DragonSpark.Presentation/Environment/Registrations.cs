@@ -26,6 +26,6 @@ sealed class Registrations : ICommand<IServiceCollection>
 		         //
 		         .Then.Start<IClientLibrariesReady>()
 		         .Forward<ClientLibrariesReady>()
-		         .Singleton();
+		         .Scoped();
 	}
 }
