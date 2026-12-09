@@ -5,9 +5,5 @@ namespace DragonSpark.Presentation.Model;
 
 public sealed class Signal : Variable<EventCallback?>
 {
-	public Task Fire()
-	{
-		var callback = Get();
-		return callback is not null ? callback.Value.Invoke() : Task.CompletedTask;
-	}
+	public Task Fire() => Get() is {} callback ? callback.Invoke() : Task.CompletedTask;
 }
