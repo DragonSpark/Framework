@@ -1,7 +1,6 @@
 using DragonSpark.Model.Selection;
 using Refit;
 using System.Net.Http.Json;
-using System.Reflection;
 using System.Text.Json;
 
 namespace DragonSpark.Application.Communication.Http;
@@ -42,7 +41,4 @@ sealed class PolymorphicAwareContentSerializer : IHttpContentSerializer
 	public Task<T?> FromHttpContentAsync<T>(HttpContent content,
 	                                        CancellationToken cancellationToken = new CancellationToken())
 		=> _previous.FromHttpContentAsync<T>(content, cancellationToken);
-
-	public string? GetFieldNameForProperty(PropertyInfo propertyInfo)
-		=> _previous.GetFieldNameForProperty(propertyInfo);
 }

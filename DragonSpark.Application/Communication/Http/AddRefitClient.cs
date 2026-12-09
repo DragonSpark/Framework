@@ -36,5 +36,6 @@ sealed class AddRefitClient<T> : ISelect<IServiceCollection, IHttpClientBuilder>
 		_settings = settings;
 	}
 
-	public IHttpClientBuilder Get(IServiceCollection parameter) => parameter.AddRefitClient<T>(_settings, _name);
+	public IHttpClientBuilder Get(IServiceCollection parameter)
+		=> parameter.AddRefitGeneratedClient<T>(_settings, _name);
 }
