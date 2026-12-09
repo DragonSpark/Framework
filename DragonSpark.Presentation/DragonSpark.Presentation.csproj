@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<TargetFramework>$(DefaultTargetFramework)</TargetFramework>
 		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
-	</PropertyGroup>
+	</PropertyGroup>    
 	<ItemGroup>
 		<Content Remove="package.json" />
 		<Content Remove="tsconfig.json" />

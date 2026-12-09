@@ -11,7 +11,7 @@
 
 @code {
 
-    [Parameter]
+    [Parameter, EditorRequired]
     public required Func<CancellationToken, Task<T?>> Factory { get; set; }
 
     [Parameter]

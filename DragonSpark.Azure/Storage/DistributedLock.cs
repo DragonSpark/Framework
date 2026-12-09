@@ -1,4 +1,5 @@
-﻿using Azure.Storage.Blobs;
+using Azure.Storage.Blobs;
+using DragonSpark.Application.AspNet.Runtime;
 using DragonSpark.Compose;
 using DragonSpark.Model.Operations;
 using Medallion.Threading;
@@ -6,7 +7,7 @@ using Medallion.Threading.Azure;
 
 namespace DragonSpark.Azure.Storage;
 
-public class DistributedLock : IDistributedLock
+public class DistributedLock : DragonSpark.Application.AspNet.Runtime.IDistributedLock
 {
 	readonly AzureBlobLeaseDistributedLock _lock;
 

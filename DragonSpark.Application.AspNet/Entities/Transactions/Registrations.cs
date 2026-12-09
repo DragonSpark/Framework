@@ -1,4 +1,4 @@
-﻿using DragonSpark.Composition;
+using DragonSpark.Composition;
 using DragonSpark.Model.Commands;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,7 +12,11 @@ sealed class Registrations : ICommand<IServiceCollection>
 
 	public void Execute(IServiceCollection parameter)
 	{
-		parameter.Start<IServiceScopedTransactions>()
+		parameter.Start<ICurrentTransaction>()
+		         .Forward<CurrentTransaction>()
+		         .Singleton()
+                 //
+		         .Then.Start<IServiceScopedTransactions>()
 		         .Forward<ServiceScopedTransactions>()
 		         .Singleton()
 		         //

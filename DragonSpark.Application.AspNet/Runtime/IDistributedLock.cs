@@ -1,8 +1,8 @@
-﻿using DragonSpark.Model.Operations.Results.Stop;
+using DragonSpark.Model.Operations.Results.Stop;
 using DragonSpark.Model.Operations.Selection.Stop;
 using Medallion.Threading;
 
-namespace DragonSpark.Azure.Storage;
+namespace DragonSpark.Application.AspNet.Runtime;
 
 public interface IDistributedLock : IStopAware<IDistributedSynchronizationHandle>;
 
