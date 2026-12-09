@@ -1,5 +1,6 @@
-﻿using DragonSpark.Application.AspNet;
+using DragonSpark.Application.AspNet;
 using DragonSpark.Application.AspNet.Compose;
+using DragonSpark.Compose;
 using DragonSpark.Composition.Compose;
 using DragonSpark.Model.Commands;
 using Microsoft.AspNetCore.Builder;
@@ -17,7 +18,7 @@ public static class Extensions
 			=> @this.Apply(new BlazorApplicationProfile(builder));
 
 		public ApplicationProfileContext WithBlazorServerApplication<T>(params Assembly[] additional)
-			=> @this.WithBlazorServerApplication<T>(DefaultApplicationConfiguration.Default.Execute, additional);
+			=> @this.WithBlazorServerApplication<T>(x => x.WithDefaults(), additional);
 
 		public ApplicationProfileContext WithBlazorServerApplication<T>(Action<IApplicationBuilder> builder,
 		                                                                params Assembly[] additional)
@@ -30,6 +31,11 @@ public static class Extensions
 			var profile       = new BlazorApplicationProfile(configuration.Execute, configure);
 			return @this.Apply(profile);
 		}
+	}
+
+	extension(IApplicationBuilder @this)
+	{
+		public IApplicationBuilder WithDefaults() => DefaultApplicationConfiguration.Default.Parameter(@this);
 	}
 
 	extension(Assembly[] @this)

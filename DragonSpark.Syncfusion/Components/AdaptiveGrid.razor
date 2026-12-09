@@ -1,10 +1,8 @@
 @using BlazorPro.BlazorSize
 @using DragonSpark.Compose
 @using DragonSpark.Presentation
-@using DragonSpark.Presentation.Components
 @using DragonSpark.Presentation.Components.Content.Templates
 @using DragonSpark.Presentation.Environment.Browser
-@using MatBlazor
 @using Syncfusion.Blazor.Grids
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 @using Action = Syncfusion.Blazor.Grids.Action
@@ -139,11 +137,7 @@ else
 	bool Matches
 	{
 		get => _state.GetValueOrDefault();
-		set
-		{
-			_state = value;
-			
-		}
+		set => _state = value;
 	}
 
 	string Class
@@ -173,7 +167,7 @@ else
 	async Task OnActionComplete(ActionEventArgs<T> args)
 	{
 		if (args.RequestType is Action.Sorting or Action.Filtering or Action.Paging or Action.Refresh or Action.ClearFiltering 
-		    && _subject is {} subject)
+			&& _subject is {} subject)
 		{
 			var state = await subject.GetPersistDataAsync().Off();
 			await _store.Off(state);
