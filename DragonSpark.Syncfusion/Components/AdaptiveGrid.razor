@@ -1,8 +1,10 @@
 @using BlazorPro.BlazorSize
 @using DragonSpark.Compose
 @using DragonSpark.Presentation
+@using DragonSpark.Presentation.Components
 @using DragonSpark.Presentation.Components.Content.Templates
 @using DragonSpark.Presentation.Environment.Browser
+@using MatBlazor
 @using Syncfusion.Blazor.Grids
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 @using Action = Syncfusion.Blazor.Grids.Action
@@ -42,7 +44,7 @@ else
 		}
 	</SfGrid>
 }
-
+<MatButton Class="button small" type="button" OnClick="@EmptyCallback.Default.Get(this)">Click Me</MatButton> @*TODO*@
 <MediaQuery Media="@Breakpoint" @bind-Matches="@Matches" />
 
 @code {
@@ -137,7 +139,11 @@ else
 	bool Matches
 	{
 		get => _state.GetValueOrDefault();
-		set => _state = value;
+		set
+		{
+			_state = value;
+			
+		}
 	}
 
 	string Class
@@ -155,6 +161,11 @@ else
 		if (store.Success && store.Value.IsAssigned() && _subject is {} subject)
 		{
 			await subject.SetPersistDataAsync(store.Value).On();
+		}
+
+		if (DataSource is not null)
+		{
+			await Refresh().On();
 		}
 		await Load.Off(parameter);
 	}
