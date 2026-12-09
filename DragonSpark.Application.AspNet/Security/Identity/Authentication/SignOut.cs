@@ -18,10 +18,9 @@ public sealed class SignOut<T> : ISignOut where T : class
 	public async ValueTask Get(ClaimsPrincipal parameter)
 	{
 		using var authentication = _authentications.Get();
-		var       number         = parameter.Number();
-		if (number is not null)
+		if (parameter.Number() is {} number)
 		{
-			_state.Execute(number.Value);
+			_state.Execute(number);
 		}
 
 		await authentication.Subject.SignOutAsync().Off();
