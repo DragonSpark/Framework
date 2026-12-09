@@ -1,5 +1,4 @@
 ﻿using Refit;
-using System.Reflection;
 using System.Text.Json;
 
 namespace DragonSpark.Application.Communication.Http;
@@ -44,9 +43,6 @@ public sealed class NoContentAwareSerializer : IHttpContentSerializer
 			                       ? (T?)Activator.CreateInstance(type)
 			                       : default);
 	}
-
-	public string? GetFieldNameForProperty(PropertyInfo propertyInfo)
-		=> previous.GetFieldNameForProperty(propertyInfo);
 
 	public HttpContent ToHttpContent<T>(T item) => previous.ToHttpContent(item);
 }

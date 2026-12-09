@@ -1,6 +1,7 @@
-using System.Text.Json;
 using DragonSpark.Model.Selection;
 using Refit;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 
 namespace DragonSpark.Application.Communication.Http.Messaging;
 
@@ -14,7 +15,7 @@ public sealed class NewOptions : ISelect<JsonNamingPolicy?, JsonSerializerOption
     {
         var result = SystemTextJsonContentSerializer.GetDefaultJsonSerializerOptions();
         result.PropertyNamingPolicy = parameter;
-        result.Converters.Remove(result.Converters[^1]);
+        result.TypeInfoResolverChain.Add(new DefaultJsonTypeInfoResolver());
         return result;
     }
 }
