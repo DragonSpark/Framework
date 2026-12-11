@@ -31,6 +31,14 @@ sealed class ManyCompile<TIn, TOut>
 				return new Many<TIn, TOut>((Expression<Func<DbContext, IQueryable<TOut>>>)lambda);
 			default:
 				var all    = types.Open().Prepend(_types).ToArray();
+				if (types.Length > _generics.Length)
+				{
+					var needed = types.Length - _generics.Length;
+					throw new NotSupportedException(
+					                                $"Query '{typeof(TIn).Name}' -> '{typeof(TOut).Name}' hoisted {types.Length} parameters, " +
+					                                $"but only {_generics.Length} generic arity entries are registered. " +
+					                                $"Add {needed} more ManyGeneric<{typeof(TIn).Name}, {typeof(TOut).Name}> entry/entries (total needed: {types.Length}).");
+				}
 				var result = _generics[types.Length - 1].Get(all)(lambda, delegates);
 				return result;
 		}
