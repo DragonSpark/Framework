@@ -6,17 +6,17 @@ using DragonSpark.Presentation.Environment;
 
 namespace DragonSpark.Presentation.Components.Diagnostics;
 
-sealed class ProcessedAsClientModuleException : IDepending<Exception>
+sealed class ShouldReportClientModuleException : IDepending<Exception>
 {
 	readonly ICondition<Exception> _condition;
 	readonly IClientLibrariesReady _ready;
 	readonly Array<string>         _libraries;
 
-	public ProcessedAsClientModuleException(IClientLibrariesReady ready, Array<string> libraries)
+	public ShouldReportClientModuleException(IClientLibrariesReady ready, Array<string> libraries)
 		: this(IsClientModuleException.Default, ready, libraries) {}
 
-	public ProcessedAsClientModuleException(ICondition<Exception> condition, IClientLibrariesReady ready,
-	                                        Array<string> libraries)
+	public ShouldReportClientModuleException(ICondition<Exception> condition, IClientLibrariesReady ready,
+	                                         Array<string> libraries)
 	{
 		_condition = condition;
 		_ready     = ready;
@@ -29,9 +29,9 @@ sealed class ProcessedAsClientModuleException : IDepending<Exception>
 		{
 			using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
 			var       ready   = await _ready.Off(new(_libraries, timeout.Token));
-			return !ready;
+			return ready;
 		}
 
-		return false;
+		return true;
 	}
 }
