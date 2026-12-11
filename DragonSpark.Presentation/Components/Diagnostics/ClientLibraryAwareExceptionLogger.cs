@@ -9,22 +9,22 @@ namespace DragonSpark.Presentation.Components.Diagnostics;
 sealed class ClientLibraryAwareExceptionLogger : IExceptionLogger
 {
 	readonly IExceptionLogger      _previous;
-	readonly IDepending<Exception> _module;
+	readonly IDepending<Exception> _report;
 
 	public ClientLibraryAwareExceptionLogger(IExceptionLogger previous, IClientLibrariesReady ready,
 	                                         Array<string> libraries)
-		: this(previous, new ProcessedAsClientModuleException(ready, libraries)) {}
+		: this(previous, new ShouldReportClientModuleException(ready, libraries)) {}
 
-	public ClientLibraryAwareExceptionLogger(IExceptionLogger previous, IDepending<Exception> module)
+	public ClientLibraryAwareExceptionLogger(IExceptionLogger previous, IDepending<Exception> report)
 	{
 		_previous = previous;
-		_module   = module;
+		_report   = report;
 	}
 
 	public async ValueTask<Exception> Get(ExceptionInput parameter)
 	{
 		var (_, exception) = parameter;
-		var loaded = await _module.Off(exception);
-		return loaded ? exception : await _previous.Off(parameter);
+		var report = await _report.Off(exception);
+		return report ? await _previous.Off(parameter) : exception;
 	}
 }

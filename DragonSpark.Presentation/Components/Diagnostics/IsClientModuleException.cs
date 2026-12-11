@@ -9,6 +9,8 @@ sealed class IsClientModuleException : ProcessedExceptionCondition
 
 	IsClientModuleException()
 		: base(x => x is JSException { Message: var message }
-		            && message.StartsWith("Could not find '", StringComparison.Ordinal)
-		            && message.Contains("was undefined", StringComparison.Ordinal)) {}
+		            && ((message.StartsWith("Could not find '", StringComparison.Ordinal)
+		                 && message.Contains("was undefined", StringComparison.Ordinal))
+		                || message.Contains("dynamically imported module", StringComparison.Ordinal)
+		                || message.Contains("module script failed", StringComparison.Ordinal))) {}
 }
