@@ -1,15 +1,31 @@
 @using DragonSpark.Application.AspNet.Security.Identity.Authentication.Initialization
 @using DragonSpark.Compose
+@using DragonSpark.Model.Results
 
 @inject IInitializeAuthentication Initialize
 
-@code {
-    protected override async Task OnInitializedAsync()
-    {
-        var current = await State.On();
-		await Initialize.Off(current.User);
-    }
+@ChildContent
 
+@code {
+	readonly Switch _apply = false;
+
+	public override async Task SetParametersAsync(ParameterView parameters)
+	{
+		var update = parameters.DidParameterChange(nameof(Task), Task);
+		parameters.SetParameterProperties(this);
+
+		if (update && _apply.Up())
+		{
+			var current = await Task.On();
+			await Initialize.On(current.User);
+		}
+
+		await base.SetParametersAsync(ParameterView.Empty).Off();
+	}
+
+    [Parameter, EditorRequired]
+    public required RenderFragment ChildContent { get; set; }
+    
     [CascadingParameter]
-    public required Task<AuthenticationState> State { get; set; }
+    public required Task<AuthenticationState> Task { get; set; }
 }

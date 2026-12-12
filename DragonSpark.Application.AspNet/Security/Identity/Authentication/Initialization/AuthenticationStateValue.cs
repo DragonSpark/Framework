@@ -8,8 +8,7 @@ sealed class AuthenticationStateValue<T> : IResult<AuthenticationState<T>> where
 	readonly AdaptedStateProvider   _provider;
 	readonly AuthenticationState<T> _default;
 
-	public AuthenticationStateValue(AdaptedStateProvider provider)
-		: this(provider, AuthenticationState<T>.Default) {}
+	public AuthenticationStateValue(AdaptedStateProvider provider) : this(provider, AuthenticationState<T>.Default) {}
 
 	[Candidate(false)]
 	public AuthenticationStateValue(AdaptedStateProvider provider, AuthenticationState<T> @default)

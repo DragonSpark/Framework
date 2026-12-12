@@ -23,16 +23,14 @@ sealed class ProcessAuthenticationUpdate<T> : IProcessAuthenticationUpdate where
 
 	public async ValueTask Get(Task<AuthenticationState> parameter)
 	{
-		await _previous.Off(parameter);
-
 		var current = _current.Get();
 		if (await parameter.Off() is AuthenticationState<T> user
-		    && user != current && (current is null
-		                           || current.User.IsAuthenticated() != user.User.IsAuthenticated()
-		                           || current.Profile?.SecurityStamp != user.Profile?.SecurityStamp))
+		    && _current.Assign(user) && (current is null || SecurityUpdated<T>.Default.Get(new(current, user))))
 		{
 			await _process.Off(user);
 		}
+
+		await _previous.Off(parameter);
 	}
 }
 
