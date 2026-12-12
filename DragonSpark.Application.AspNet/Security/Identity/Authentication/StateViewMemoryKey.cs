@@ -27,7 +27,10 @@ sealed class StateViewMemoryKey : IFormatter<ClaimsPrincipal>
 	}
 
 	public string Get(ClaimsPrincipal parameter)
-		=> _application.Get(parameter) && parameter.Number() is {} number
-			   ? _key.Get(number)
-			   : _identifier.Get(parameter).Verify();
+	{
+		var verify = _application.Get(parameter) && parameter.Number() is {} number
+			             ? _key.Get(number)
+			             : _identifier.Get(parameter).Verify();
+		return verify;
+	}
 }

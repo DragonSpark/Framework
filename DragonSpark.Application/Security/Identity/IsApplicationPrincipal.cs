@@ -1,5 +1,5 @@
 using DragonSpark.Model.Selection.Conditions;
-using DragonSpark.Model.Sequences;
+using System.Buffers;
 using System.Security.Claims;
 
 namespace DragonSpark.Application.Security.Identity;
@@ -9,21 +9,20 @@ public sealed class IsApplicationPrincipal : ICondition<ClaimsPrincipal>
 	public static IsApplicationPrincipal Default { get; } = new();
 
 	IsApplicationPrincipal()
-		: this(WellKnownApplicationSchemes.Default, "http://schemas.microsoft.com/claims/authnmethodsreferences") {}
+		: this(SearchValues.Create(WellKnownApplicationSchemes.Default.Get().Open(),
+		                           StringComparison.OrdinalIgnoreCase),
+		       "http://schemas.microsoft.com/claims/authnmethodsreferences") {}
 
-	readonly Array<string> _schemes;
-	readonly string        _amr;
+	readonly SearchValues<string> _schemes;
+	readonly string               _amr;
 
-	public IsApplicationPrincipal(Array<string> schemes, string amr)
+	public IsApplicationPrincipal(SearchValues<string> schemes, string amr)
 	{
 		_schemes = schemes;
 		_amr     = amr;
 	}
 
 	public bool Get(ClaimsPrincipal parameter)
-	{
-		var schemes = _schemes.Open();
-		return (parameter.Identity?.AuthenticationType is {} scheme && schemes.Contains(scheme)) ||
-		       schemes.Contains(parameter.FindFirstValue(_amr));
-	}
+		=> (parameter.Identity?.AuthenticationType is {} scheme && _schemes.Contains(scheme)) ||
+		   parameter.FindFirstValue(_amr) is not {} amr || _schemes.Contains(amr);
 }

@@ -21,8 +21,15 @@ sealed class HandleStateChange : ICommand<Task<AuthenticationState>>, IOperation
 		return _update.Get(adapted);
 	}
 
-	public void Execute(Task<AuthenticationState> parameter)
+	public async void Execute(Task<AuthenticationState> parameter)
 	{
-		Get(parameter);
+		try
+		{
+			await Get(parameter); // TODO: Observe, Check for _ =
+		}
+		catch 
+		{
+			System.Diagnostics.Debugger.Break();
+		}
 	}
 }
