@@ -23,6 +23,6 @@ public sealed class IsApplicationPrincipal : ICondition<ClaimsPrincipal>
 	}
 
 	public bool Get(ClaimsPrincipal parameter)
-		=> (parameter.Identity?.AuthenticationType is {} scheme && _schemes.Contains(scheme)) ||
-		   parameter.FindFirstValue(_amr) is not {} amr || _schemes.Contains(amr);
+		=> parameter.Identity?.AuthenticationType is {} scheme
+		   && (_schemes.Contains(scheme) || parameter.FindFirstValue(_amr) is not {} amr || _schemes.Contains(amr));
 }

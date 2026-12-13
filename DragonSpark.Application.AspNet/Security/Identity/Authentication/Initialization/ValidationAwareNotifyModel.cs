@@ -9,7 +9,7 @@ sealed class ValidationAwareNotifyModel<T> : INotifyModel<T> where T : IdentityU
 	readonly IMutable<AuthenticationState<T>?> _current;
 
 	public ValidationAwareNotifyModel(INotifyModel<T> previous)
-		: this(previous, new Variable<AuthenticationState<T>>()) {}
+		: this(previous, new Variable<AuthenticationState<T>>(AuthenticationState<T>.Default)) {}
 
 	public ValidationAwareNotifyModel(INotifyModel<T> previous, IMutable<AuthenticationState<T>?> current)
 	{
@@ -19,8 +19,8 @@ sealed class ValidationAwareNotifyModel<T> : INotifyModel<T> where T : IdentityU
 
 	public ValueTask Get(AuthenticationState<T> parameter)
 	{
-		var current = _current.Get();
-		if (_current.Assign(parameter) && (current is null || SecurityUpdated<T>.Default.Get(new(current, parameter))))
+		var current = _current.Get().Verify();
+		if (_current.Assign(parameter) && SecurityUpdated<T>.Default.Get(new(current, parameter)))
 		{
 			return _previous.Get(parameter);
 		}
