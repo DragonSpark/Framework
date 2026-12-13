@@ -11,6 +11,6 @@ sealed class ShouldIgnoreOther : ICondition<SentryException> // https://github.c
 
 	public bool Get(SentryException parameter)
 		=> parameter.Type == typeof(NullReferenceException).FullName
-		   && parameter.Stacktrace?.Frames?.Any(f => f.Function?.Contains("EndInvokeDotNetAfterTask",
+		   && parameter.Stacktrace?.Frames.Any(f => f.Function?.Contains("EndInvokeDotNetAfterTask",
 		                                                                  StringComparison.Ordinal) == true) == true;
 }

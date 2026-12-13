@@ -30,15 +30,12 @@
 	protected override bool ShouldRender() => Force;
 
 	protected override Task OnAfterRenderAsync(bool firstRender)
-	{
-		if ((firstRender || Force) && Type == "text/javascript")
-		{
-			var script = ChildContent?.Text();
-			if (script.IsAssigned())
-			{
-				return _call.Allocate(new(script, Stop));
-			}
-		}
-		return Task.CompletedTask;
-	}
+		=> (firstRender || Force)
+		   && Type == "text/javascript"
+		   && ChildContent?.Text().NullIfEmpty() is {} script
+			   ? 
+			   _call.Allocate(new(script, Stop))
+			   : 
+			   Task.CompletedTask;
+
 }
