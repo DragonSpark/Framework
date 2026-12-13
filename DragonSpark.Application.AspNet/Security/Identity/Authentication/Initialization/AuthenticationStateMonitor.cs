@@ -6,25 +6,20 @@ sealed class AuthenticationStateMonitor : IAuthenticationStateMonitor, IDisposab
 {
 	readonly AuthenticationStateChangedHandler _handler;
 	readonly AuthenticationStateProvider       _provider;
-	readonly HandleStateChange                 _change;
 
 	public AuthenticationStateMonitor(AuthenticationStateProvider provider, HandleStateChange change)
-		: this(provider, change, change.Execute) {}
+		: this(provider, change.Execute) {}
 
-	public AuthenticationStateMonitor(AuthenticationStateProvider provider, HandleStateChange change,
-	                                  AuthenticationStateChangedHandler handler)
+	public AuthenticationStateMonitor(AuthenticationStateProvider provider, AuthenticationStateChangedHandler handler)
 	{
 		_provider = provider;
-		_change   = change;
 		_handler  = handler;
 	}
 
 	public ValueTask Get()
 	{
 		_provider.AuthenticationStateChanged += _handler;
-
-		var start = _provider.GetAuthenticationStateAsync();
-		return _change.Get(start);
+		return ValueTask.CompletedTask;
 	}
 
 	public void Dispose()

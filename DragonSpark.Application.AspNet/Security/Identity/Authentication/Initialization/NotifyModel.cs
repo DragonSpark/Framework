@@ -3,17 +3,17 @@ using DragonSpark.Model.Selection;
 
 namespace DragonSpark.Application.AspNet.Security.Identity.Authentication.Initialization;
 
-sealed class ProcessAuthentication<T> : IProcessAuthentication<T> where T : IdentityUser
+sealed class NotifyModel<T> : INotifyModel<T> where T : IdentityUser
 {
 	readonly AuthenticationStateSource<T>                     _state;
 	readonly ProfileStatusSource                              _profile;
 	readonly ISelect<CurrentProfileStateInput, ProfileStatus> _status;
 
-	public ProcessAuthentication(AuthenticationStateSource<T> state, ProfileStatusSource profile)
+	public NotifyModel(AuthenticationStateSource<T> state, ProfileStatusSource profile)
 		: this(state, profile, GetProfileStatus.Default) {}
 
-	public ProcessAuthentication(AuthenticationStateSource<T> state, ProfileStatusSource profile,
-	                             ISelect<CurrentProfileStateInput, ProfileStatus> status)
+	public NotifyModel(AuthenticationStateSource<T> state, ProfileStatusSource profile,
+	                   ISelect<CurrentProfileStateInput, ProfileStatus> status)
 	{
 		_state   = state;
 		_profile = profile;
