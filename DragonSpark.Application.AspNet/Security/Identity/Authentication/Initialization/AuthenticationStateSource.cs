@@ -10,5 +10,5 @@ sealed class AuthenticationStateSource<T> : CascadingValueSource<AuthenticationS
 
 sealed class AuthenticationStateSource : CascadingValueSource<Task<AuthenticationState>>
 {
-	public AuthenticationStateSource(AdaptedStateProvider provider) : base(provider.Get, false) {}
+	public AuthenticationStateSource(IAdaptedStateProvider provider) : base(provider.Get, false) {}
 }

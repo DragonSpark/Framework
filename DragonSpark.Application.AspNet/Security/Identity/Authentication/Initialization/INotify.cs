@@ -3,4 +3,4 @@ using Microsoft.AspNetCore.Components.Authorization;
 
 namespace DragonSpark.Application.AspNet.Security.Identity.Authentication.Initialization;
 
-public interface IProcessAuthenticationUpdate : IOperation<Task<AuthenticationState>>;
+public interface INotify : IOperation<Task<AuthenticationState>>;

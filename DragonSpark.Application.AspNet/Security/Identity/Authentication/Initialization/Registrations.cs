@@ -29,14 +29,18 @@ sealed class Registrations<T> : ICommand<IServiceCollection> where T : IdentityU
 		         .Include(x => x.Dependencies)
 		         .Scoped()
 		         //
-		         .Then.Start<IProcessAuthentication<T>>()
-		         .Forward<ProcessAuthentication<T>>()
+		         .Then.Start<INotifyModel<T>>()
+		         .Forward<NotifyModel<T>>().Decorate<ValidationAwareNotifyModel<T>>()
 		         .Include(x => x.Dependencies.Recursive())
 		         .Scoped()
+				 //
+		         .Then.Start<IAdaptedStateProvider>()
+		         .Forward<AdaptedStateProvider<T>>()
+		         .Scoped()
 		         //
-		         .Then.Start<IProcessAuthenticationUpdate>()
-		         .Forward<ProcessAuthenticationUpdate>()
-		         .Decorate<ProcessAuthenticationUpdate<T>>()
+		         .Then.Start<INotify>()
+		         .Forward<Notify>()
+		         .Decorate<Notify<T>>()
 		         .Include(x => x.Dependencies.Recursive())
 		         .Scoped()
 		         //

@@ -1,4 +1,3 @@
-using DragonSpark.Compose;
 using DragonSpark.Model.Commands;
 using DragonSpark.Model.Operations;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -8,11 +7,11 @@ namespace DragonSpark.Application.AspNet.Security.Identity.Authentication.Initia
 
 sealed class HandleStateChange : ICommand<Task<AuthenticationState>>, IOperation<Task<AuthenticationState>>
 {
-	readonly IAdapters                    _adapters;
-	readonly IProcessAuthenticationUpdate _update;
-	readonly ILogger<HandleStateChange>   _log;
+	readonly IAdapters                  _adapters;
+	readonly INotify                    _update;
+	readonly ILogger<HandleStateChange> _log;
 
-	public HandleStateChange(IAdapters adapters, IProcessAuthenticationUpdate update, ILogger<HandleStateChange> log)
+	public HandleStateChange(IAdapters adapters, INotify update, ILogger<HandleStateChange> log)
 	{
 		_adapters = adapters;
 		_update   = update;
