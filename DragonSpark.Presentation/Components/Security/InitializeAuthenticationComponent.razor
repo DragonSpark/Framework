@@ -1,13 +1,15 @@
 @using DragonSpark.Application.AspNet.Security.Identity.Authentication.Initialization
 @using DragonSpark.Compose
 
+@inherits Components.ComponentBase
+
 @inject IInitializeAuthentication Initialize
 
 @code {
 	protected override async Task OnInitializedAsync()
 	{
 		var current = await State.On();
-		await Initialize.Off(current.User);
+		await Initialize.Off(new(current.User, Stop));
 	}
 
 	[CascadingParameter]

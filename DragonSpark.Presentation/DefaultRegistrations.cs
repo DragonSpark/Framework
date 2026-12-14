@@ -1,5 +1,6 @@
 using BlazorPro.BlazorSize;
 using DragonSpark.Application.AspNet.Navigation.Security;
+using DragonSpark.Application.AspNet.Security.Identity.Authentication;
 using DragonSpark.Application.Diagnostics;
 using DragonSpark.Application.Security.Identity;
 using DragonSpark.Composition;
@@ -103,7 +104,11 @@ sealed class DefaultRegistrations : ICommand<IServiceCollection>
 		         .Forward<CurrentPrincipal>()
 		         .Include(x => x.Dependencies)
 		         .Scoped()
-		         //
+				 //
+		         .Then.Start<IBroadcastSignOut>()
+		         .Forward<BroadcastSignOut>()
+		         .Scoped()
+				 //
 		         .Then.Start<ISetPageExitCheck>()
 		         .Forward<SetPageExitCheck>()
 		         .Decorate<ConnectionAwareSetPageExitCheck>()

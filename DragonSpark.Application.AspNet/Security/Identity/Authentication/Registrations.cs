@@ -27,8 +27,12 @@ public sealed class Registrations<T> : ICommand<IServiceCollection> where T : Id
 		         .Include(x => x.Dependencies.Recursive())
 		         .Scoped()
 		         //
+		         .Then.Start<ISignOutUser>()
+		         .Forward<SignOutUser<T>>()
+		         .Singleton()
+		         //
 		         .Then.Start<ISignOut>()
-		         .Forward<SignOut<T>>()
+		         .Forward<SignOut>()
 		         .Singleton()
 		         //
 		         .Then.Start<IRefreshAuthentication<T>>()
@@ -38,7 +42,6 @@ public sealed class Registrations<T> : ICommand<IServiceCollection> where T : Id
 		         //
 		         .Then.Start<IRefreshUser>()
 		         .Forward<RefreshUser<T>>()
-		         .Scoped()
-			;
+		         .Scoped();
 	}
 }

@@ -1,0 +1,62 @@
+﻿@using DragonSpark.Compose
+@using DragonSpark.Model.Results
+@using DragonSpark.Presentation.Environment.Browser.Document
+
+@implements IAsyncDisposable
+
+@inject IJSRuntime Runtime
+
+<form @ref="_form" method="post" action="@Address" class="@CssClass">
+	<AntiforgeryToken />
+	@if (ReturnUrl is { } address)
+	{
+		<input name="returnUrl" type="hidden" value="@address" />
+	}
+	@if (ChildContent is { } content)
+	{
+		@content
+	}
+</form>
+
+@code {
+	ElementReference    _form;
+	IJSObjectReference? _module;
+
+	[Parameter, EditorRequired]
+	public required string Address { get; set; }
+
+	[Parameter, EditorRequired]
+	public required Switch Signal { get; set; }
+
+	[Parameter]
+	public required string CssClass { get; set; }
+
+	[Parameter]
+	public string? ReturnUrl { get; set; }
+
+	[Parameter]
+	public required RenderFragment? ChildContent { get; set; }
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			var reference = await Runtime.InvokeAsync<IJSObjectReference>("import", $"./{Assets.Path<FormProxyComponent>()}").Off();
+			_module = new PolicyAwareJSObjectReference(reference);
+		}
+
+		if (Signal.Down() && _module is {} module)
+		{
+			await module.InvokeVoidAsync("submit", _form).Off();
+		}
+	}
+
+	public async ValueTask DisposeAsync()
+	{
+		if (_module is {} module)
+		{
+			_module = null;
+			await module.DisposeAsync().Off();
+		}
+	}
+}

@@ -63,7 +63,7 @@ sealed class Registrations<T> : ICommand<AuthenticationBuilder> where T : class
 		                                          });
 
 		services.TryDecorate(typeof(ILocateUser<>), typeof(EntraAwareLocateUser<>));
-		services.TryDecorate<ISignOut, EntraAwareSignOut>();
+		services.TryDecorate<ISignOutUser, EntraAwareSignOutUser>();
 		services.Start<LocateEasyAuthUser<T>>().Singleton();
 		services.AddScoped<IClaimsTransformation, EasyAuthClaimsTransformation<T>>();
 	}

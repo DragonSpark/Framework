@@ -1,0 +1,26 @@
+﻿@using DragonSpark.Application.AspNet.Security.Identity.Model
+@inject SignOutPath Address
+
+<form method="post" action="@Address" class="@CssClass">
+	<AntiforgeryToken />
+	@if (ReturnUrl is {} address)
+	{
+		<input name="returnUrl" type="hidden" value="@address" />
+	}
+	<button type="submit" class="@ButtonCssClass">@Label</button>
+</form>
+
+@code {
+
+	[Parameter]
+	public required string CssClass { get; set; }
+
+	[Parameter]
+	public required string ButtonCssClass { get; set; } = "nav-link btn btn-link";
+
+	[Parameter]
+	public required string Label { get; set; } = "Sign out";
+
+	[Parameter]
+	public string? ReturnUrl { get; set; }
+}

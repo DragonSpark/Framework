@@ -19,7 +19,7 @@ sealed class ValidateUser : IValidateUser
 		var result = await _validation.Get(parameter).On();
 		if (!result)
 		{
-			_exit.Execute();
+			await _exit.Off(parameter);
 		}
 
 		return result;

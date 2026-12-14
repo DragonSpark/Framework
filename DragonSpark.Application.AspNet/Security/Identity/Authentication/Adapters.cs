@@ -16,10 +16,10 @@ sealed class Adapters<T> : IAdapters where T : IdentityUser
 
 	public async Task<AuthenticationState> Get(Task<AuthenticationState> parameter)
 	{
-		var previous = await parameter.Off();
+		var previous = await parameter.On();
 		var user     = previous.User;
-		var (state, _) = await _views.Off(user);
-		var result = _state.Get(state);
+		var (state, _) = await _views.On(user);
+		var result = await _state.Off(state);
 		return result;
 	}
 }
