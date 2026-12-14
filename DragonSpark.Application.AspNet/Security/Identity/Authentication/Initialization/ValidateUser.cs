@@ -1,5 +1,4 @@
 using DragonSpark.Compose;
-using DragonSpark.Model.Operations;
 using System.Security.Claims;
 
 namespace DragonSpark.Application.AspNet.Security.Identity.Authentication.Initialization;
@@ -15,10 +14,9 @@ sealed class ValidateUser : IValidateUser
 		_exit       = exit;
 	}
 
-	public async ValueTask<bool> Get(Stop<ClaimsPrincipal> parameter)
+	public async ValueTask<bool> Get(ClaimsPrincipal parameter)
 	{
-		var (subject, _) = parameter;
-		var result = await _validation.Get(subject).On();
+		var result = await _validation.Get(parameter).On();
 		if (!result)
 		{
 			await _exit.Off(parameter);
