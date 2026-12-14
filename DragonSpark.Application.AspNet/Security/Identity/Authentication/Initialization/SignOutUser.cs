@@ -1,30 +1,28 @@
-using DragonSpark.Application.AspNet.Security.Identity.Model;
-using DragonSpark.Compose;
-using DragonSpark.Model;
-using DragonSpark.Model.Commands;
+using DragonSpark.Model.Operations;
 using Microsoft.AspNetCore.Components.Authorization;
+using System.Security.Claims;
 
 namespace DragonSpark.Application.AspNet.Security.Identity.Authentication.Initialization;
 
-sealed class SignOutUser : ICommand
+sealed class SignOutUser : IOperation<ClaimsPrincipal>
 {
 	readonly AuthenticationStore _store;
 	readonly AuthenticationState _default;
-	readonly IRedirectToSignOut  _redirect;
+	readonly IBroadcastSignOut   _broadcast;
 
-	public SignOutUser(AuthenticationStore store, IDefaultState state, IRedirectToSignOut redirect)
-		: this(store, state.Get(), redirect) {}
+	public SignOutUser(AuthenticationStore store, IDefaultState state, IBroadcastSignOut broadcast)
+		: this(store, state.Get(), broadcast) {}
 
-	public SignOutUser(AuthenticationStore store, AuthenticationState @default, IRedirectToSignOut redirect)
+	public SignOutUser(AuthenticationStore store, AuthenticationState @default, IBroadcastSignOut broadcast)
 	{
-		_store    = store;
-		_default  = @default;
-		_redirect = redirect;
+		_store     = store;
+		_default   = @default;
+		_broadcast = broadcast;
 	}
 
-	public void Execute(None parameter)
+	public ValueTask Get(ClaimsPrincipal parameter)
 	{
 		_store.Execute(_default);
-		_redirect.Execute();
+		return _broadcast.Get(SignOutMessage.Default);
 	}
 }

@@ -1,0 +1,24 @@
+﻿@using DragonSpark.Application.AspNet.Security.Identity.Authentication
+@using DragonSpark.Application.AspNet.Security.Identity.Model
+@using DragonSpark.Compose
+@using DragonSpark.Model.Results
+
+@inject SignOutPath Address
+
+<DragonSpark.Presentation.Components.Eventing.HandlerView T="SignOutMessage" Received="@OnReceive" />
+<FormProxyComponent Address="@Address" ReturnUrl="@_address" Signal="@_signal" ChildContent="@ChildContent" />
+@code {
+
+	readonly Switch _signal = false;
+	string?         _address;
+
+	[Parameter]
+	public required RenderFragment? ChildContent { get; set; }
+
+	void OnReceive(SignOutMessage parameter)
+	{
+		_address = parameter.ReturnUrl;
+		_signal.Up();
+	}
+
+}

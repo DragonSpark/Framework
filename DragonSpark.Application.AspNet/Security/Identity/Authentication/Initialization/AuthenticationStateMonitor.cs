@@ -16,7 +16,7 @@ sealed class AuthenticationStateMonitor : IAuthenticationStateMonitor, IDisposab
 		_handler  = handler;
 	}
 
-	public ValueTask Get()
+	public ValueTask Get(CancellationToken parameter)
 	{
 		_provider.AuthenticationStateChanged += _handler;
 		return ValueTask.CompletedTask;

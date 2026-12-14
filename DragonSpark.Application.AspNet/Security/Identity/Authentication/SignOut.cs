@@ -1,28 +1,10 @@
-﻿using DragonSpark.Application.AspNet.Security.Identity.Model;
-using DragonSpark.Compose;
+﻿using DragonSpark.Compose;
+using DragonSpark.Model.Operations.Stop;
 using System.Security.Claims;
 
 namespace DragonSpark.Application.AspNet.Security.Identity.Authentication;
 
-public sealed class SignOut<T> : ISignOut where T : class
+sealed class SignOut : StopAware<ClaimsPrincipal>, ISignOut
 {
-	readonly IAuthentications<T>       _authentications;
-	readonly IClearAuthenticationState _state;
-
-	public SignOut(IAuthentications<T> authentications, IClearAuthenticationState state)
-	{
-		_authentications = authentications;
-		_state           = state;
-	}
-
-	public async ValueTask Get(ClaimsPrincipal parameter)
-	{
-		using var authentication = _authentications.Get();
-		if (parameter.Number() is {} number)
-		{
-			_state.Execute(number);
-		}
-
-		await authentication.Subject.SignOutAsync().Off();
-	}
+	public SignOut(ISignOutUser previous) : base(previous.AsStop()) {}
 }

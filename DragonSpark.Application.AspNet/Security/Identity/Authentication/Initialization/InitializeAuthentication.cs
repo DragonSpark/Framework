@@ -1,3 +1,4 @@
+using DragonSpark.Model.Operations;
 using System.Security.Claims;
 
 namespace DragonSpark.Application.AspNet.Security.Identity.Authentication.Initialization;
@@ -8,5 +9,5 @@ sealed class InitializeAuthentication : IInitializeAuthentication
 
 	public InitializeAuthentication(IAuthenticationStateMonitor monitor) => _monitor = monitor;
 
-	public ValueTask Get(ClaimsPrincipal parameter) => _monitor.Get();
+	public ValueTask Get(Stop<ClaimsPrincipal> parameter) => _monitor.Get(parameter);
 }

@@ -6,12 +6,12 @@ using System.Security.Claims;
 
 namespace DragonSpark.Entra;
 
-sealed class EntraAwareSignOut : ISignOut
+sealed class EntraAwareSignOutUser : ISignOutUser
 {
-	readonly ISignOut        _previous;
+	readonly ISignOutUser        _previous;
 	readonly ICurrentContext _context;
 
-	public EntraAwareSignOut(ISignOut previous, ICurrentContext context)
+	public EntraAwareSignOutUser(ISignOutUser previous, ICurrentContext context)
 	{
 		_previous = previous;
 		_context  = context;

@@ -25,11 +25,6 @@ sealed class DefaultRegistrations : ICommand<IServiceCollection>
                  .And<CurrentPath>()
                  .Scoped()
                  //
-                 .Then.Start<IRedirectToSignOut>()
-                 .Forward<RedirectToSignOut>()
-                 .Include(x => x.Dependencies)
-                 .Scoped()
-                 //
                  .Then.Start<ICurrentContext>()
                  .Forward<CurrentContext>()
                  .Scoped()
@@ -41,10 +36,6 @@ sealed class DefaultRegistrations : ICommand<IServiceCollection>
                  //
                  .Then.Start<ICurrentPrincipal>()
                  .Forward<CurrentPrincipal>()
-                 .Scoped()
-                 //
-                 .Then.Start<INavigateToSignOut>()
-                 .Forward<NavigateToSignOut>()
                  .Scoped()
                  //
                  .Then.Start<Base64UrlEncrypt>()
@@ -63,7 +54,6 @@ sealed class DefaultRegistrations : ICommand<IServiceCollection>
                  .And<LoginPathRoot>()
                  .And<LoginPathTemplate>()
                  .And<SignOutPath>()
-                 .And<SignOutReturnPath>()
                  .Singleton()
             ;
     }
