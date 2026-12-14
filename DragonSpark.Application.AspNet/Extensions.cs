@@ -161,10 +161,21 @@ partial class Extensions
 	{
 		public Task Navigate(string path, CancellationToken stop) => @this.Navigate(path, false, stop);
 
-		public Task Navigate(string path, bool force, CancellationToken stop)
+		public async Task Navigate(string path, bool force, CancellationToken stop)
 		{
 			@this.NavigateTo(path, force);
-			return Task.Delay(Timeout.Infinite, stop);
+
+			try
+			{
+				await Task.Delay(Timeout.Infinite, stop).Off();
+			}
+			catch (OperationCanceledException) when (force)
+			{
+				await Task.Delay(TimeSpan.FromSeconds(10), CancellationToken.None).Off();
+			}
+			catch (OperationCanceledException)
+			{
+			}
 		}
 
 		public bool IsOn(string parameter) => Navigation.IsOn.Default.Get(new(@this, parameter));
