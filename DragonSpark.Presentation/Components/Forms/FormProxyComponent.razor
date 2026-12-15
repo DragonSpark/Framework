@@ -45,7 +45,7 @@
 			_module = new PolicyAwareJSObjectReference(reference);
 		}
 
-		if (Signal.Down() && _module is {} module)
+		if (_module is {} module && Signal.Down())
 		{
 			await module.InvokeVoidAsync("submit", _form).Off();
 		}
