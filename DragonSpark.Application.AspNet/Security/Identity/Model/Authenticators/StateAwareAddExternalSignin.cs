@@ -19,13 +19,9 @@ sealed class StateAwareAddExternalSignin : IAddExternalSignin
 	public async ValueTask<IdentityResult?> Get(Stop<ClaimsPrincipal> parameter)
 	{
 		var result = await _previous.Off(parameter);
-		if (result?.Succeeded ?? false)
+		if (result?.Succeeded == true && parameter.Subject.Number() is {} number)
 		{
-			var number = parameter.Subject.Number();
-			if (number is not null)
-			{
-				_clear.Execute(number.Value);
-			}
+			_clear.Execute(number);
 		}
 
 		return result;

@@ -20,7 +20,7 @@ sealed class SignOutAwareAddExternalSignin : IAddExternalSignin
 	public async ValueTask<IdentityResult?> Get(Stop<ClaimsPrincipal> parameter)
 	{
 		var result = await _previous.Off(parameter);
-		if (result?.Succeeded ?? false)
+		if (result?.Succeeded == true)
 		{
 			await _clear.Off();
 		}

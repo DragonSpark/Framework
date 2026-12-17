@@ -5,7 +5,7 @@ using NetFabric.Hyperlinq;
 
 namespace DragonSpark.Application.AspNet.Security.Identity.Authentication;
 
-public class Schemes<T> : IResulting<Array<string>> where T : class
+public sealed class Schemes<T> : IResulting<Array<string>> where T : class
 {
 	readonly IAuthentications<T> _authentication;
 
