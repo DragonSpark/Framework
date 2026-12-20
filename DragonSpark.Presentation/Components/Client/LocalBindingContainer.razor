@@ -9,7 +9,7 @@
 
 @code {
     [Parameter]
-    public T Value { get; set; } = default!;
+    public required T Value { get; set; }
 
     [Parameter]
     public Func<T>? AssignedValue { get; set; }
@@ -18,7 +18,7 @@
     public EventCallback<T> ValueChanged { get; set; }
 
     [Parameter]
-    public RenderFragment<Binding<T>> ChildContent { get; set; } = null!;
+    public required RenderFragment<Binding<T>> ChildContent { get; set; }
 
     [Parameter]
     public IEqualityComparer<T> Comparer { get; set; } = EqualityComparer<T>.Default;
