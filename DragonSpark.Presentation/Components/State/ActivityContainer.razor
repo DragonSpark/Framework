@@ -153,17 +153,15 @@
 		}
 	}
 
-	async Task OnCancel()
+	Task OnCancel()
 	{
 		if (_model.Current is CancelAwareActivityOptions cancel)
 		{
 			_displaying.Up();
-			await cancel.Handle.On();
-			if (cancel.Canceled is not null)
-			{
-				await cancel.Canceled.Off();
-			}
+			return cancel.Handle.Allocate();
 		}
+
+		return Task.CompletedTask;
 	}
 
 	public ICommand<IRenderAware> Add => _model.Add;
