@@ -153,7 +153,7 @@
 		}
 	}
 
-	Task OnCancel()
+	/*Task OnCancel()
 	{
 		if (_model.Current is CancelAwareActivityOptions cancel)
 		{
@@ -162,6 +162,19 @@
 		}
 
 		return Task.CompletedTask;
+	}*/
+	/*TODO*/
+	async Task OnCancel()
+	{
+		if (_model.Current is CancelAwareActivityOptions cancel)
+		{
+			_displaying.Up();
+			await cancel.Handle.On();
+			if (cancel.Canceled is not null)
+			{
+				await cancel.Canceled.Off();
+			}
+		}
 	}
 
 	public ICommand<IRenderAware> Add => _model.Add;
