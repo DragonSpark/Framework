@@ -6,7 +6,7 @@ using DragonSpark.Model.Operations.Selection.Stop;
 
 namespace DragonSpark.Application.AspNet.Entities;
 
-public class Locate<TKey, T> : Coalesce<Stop<TKey>, T> where T : class
+public class Locate<TKey, T> : DragonSpark.Model.Operations.Selection.Coalesce<Stop<TKey>, T> where T : class
 {
 	protected Locate(IScopes scopes, Func<T, TKey> key, IQuery<TKey, T> query)
 		: this(scopes, key, scopes.Then().Use(query).To.Single()) {}

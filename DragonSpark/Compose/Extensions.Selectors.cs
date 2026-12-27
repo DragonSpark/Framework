@@ -33,7 +33,7 @@ public partial class ExtensionMethods
 
 	public static Composer<TIn, TOut> Or<TIn, TOut>(this Composer<TIn, TOut?> @this, Func<TIn, TOut> next)
 		where TOut : class
-		=> new Coalesce<TIn, TOut>(@this, next).Then();
+		=> new DragonSpark.Model.Selection.Coalesce<TIn, TOut>(@this, next).Then();
 
 	public static Composer<TIn, TOut?> OrMaybe<TIn, TOut>(this Composer<TIn, TOut?> @this,
 														  ISelect<TIn, TOut?> second)
