@@ -48,7 +48,7 @@ public sealed class CallbackComposer : IResult<EventCallback>
 	public CallbackComposer UpdateActivity(IActivityReceiver receiver, CancelAwareActivityOptions options)
 	{
 		var body      = _method.Start().Then().Structure().Out();
-		var operation = new CancelAwareOperation(new ActivityAwareOperation(body, receiver, options), options);
+		var operation = new ActivityAwareOperation(new CancelAwareOperation(body, options), receiver, options);
 		return new(receiver.Target(_method), operation.Allocate);
 	}
 
@@ -105,7 +105,7 @@ public class CallbackComposer<T> : IResult<EventCallback<T>>
 	public CallbackComposer<T> UpdateActivity(IActivityReceiver receiver, CancelAwareActivityOptions options)
 	{
 		var body      = Start.A.Selection(_method).Then().Structure().Out();
-		var operation = new CancelAwareOperation<T>(new ActivityAwareOperation<T>(body, receiver, options), options);
+		var operation = new ActivityAwareOperation<T>(new CancelAwareOperation<T>(body, options), receiver, options);
 		return new(receiver.Target(_method), operation.Allocate);
 	}
 
