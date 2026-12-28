@@ -38,7 +38,7 @@ public sealed class OperationCallbackComposer : IResult<EventCallback>
 
 	public OperationCallbackComposer UpdateActivity(IActivityReceiver receiver, CancelAwareActivityOptions options)
 		=> new(receiver.Target(_receiver), 
-		       new CancelAwareOperation(new ActivityAwareOperation(_operation, receiver, options), options));
+		       new ActivityAwareOperation(new CancelAwareOperation(_operation, options), receiver, options));
 
 	public OperationCallbackComposer UpdateActivity(IActivityReceiver receiver, ActivityOptions options)
 		=> new(receiver.Target(_receiver), new ActivityAwareOperation(_operation, receiver, options));
