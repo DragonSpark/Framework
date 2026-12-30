@@ -71,6 +71,8 @@
 .fluent-wizard > ol > li .fluent-wizard-icon {
     min-width: calc(1.2 * var(--fluent-wizard-circle-size));
     min-height: calc(1.2 * var(--fluent-wizard-circle-size));
+    width: unset;
+    height: unset;
 }
 
 /* Icon Number */

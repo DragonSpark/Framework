@@ -1,56 +1,75 @@
+@using System.Linq.Expressions
 @using DragonSpark.Compose
 
 @inherits FormsComponentBase
 
-<RenderCompensationComponent>
-    <DragonSpark.Presentation.Components.Forms.FluentTextArea Name="@Name" Rows="@(Rows ?? 5)" Cols="@(Cols ?? 60)" Value="@Value" ValueChanged="@_update" Immediate="true" ImmediateDelay="750"
-                                                              Label="@Label" Maxlength="@Maximum" Disabled="@Receiver.Active" />
-    @if (ChildContent is not null)
-    {
-        @ChildContent
-    }
-    <DragonSpark.Presentation.Components.Forms.Counter Count="@Value.Length.Grade().Contract()" Maximum="@Maximum" CssClass="@(CounterCssClass!)" />
-</RenderCompensationComponent>
+<DragonSpark.Presentation.Components.Forms.TextInput Class="w-100"
+													 Label="@Label.EmptyIfNull()"
+													 TextArea="true"
+													 Value="@Value"
+													 ValueChanged="@OnUpdate"
+													 ValueExpression="@ValueExpression"
+													 HelperText="@_helper" />
+@if (ChildContent is not null)
+{
+	@ChildContent
+}
 
 @code {
-    EventCallback<string?> _update;
+	string _helper = string.Empty;
+	ushort _count;
 
-    protected override void OnInitialized()
-    {
-        _update = Start.A.Callback<string?>(OnUpdate);
-        base.OnInitialized();
-    }
+	public override async Task SetParametersAsync(ParameterView parameters)
+	{
+		var changed = parameters.DidParameterChange(nameof(Hint), Hint)
+		              || parameters.DidParameterChange(nameof(Maximum), Maximum)
+		              || parameters.DidParameterChange(nameof(Value), Value);
 
-    [Parameter]
-    public string? Name { get; set; }
+		await base.SetParametersAsync(parameters).Off();
 
-    [Parameter]
-    public string? Label { get; set; }
+		if (changed)
+		{
+			Update();	
+		}
+	}
 
-    [Parameter]
-    public required string Value { get; set; }
+	void Update()
+	{
+		_count = (ushort)Value.Length;
+		var hint = Hint.NullIfEmpty() is {} h ? $" - {h}" : string.Empty;
+		_helper = $"({_count}/{Maximum}){hint}";
+	}
 
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
+	[Parameter]
+	public string? Name { get; set; }
 
-    [Parameter]
-    public EventCallback<string> ValueChanged { get; set; }
+	[Parameter]
+	public string? Label { get; set; }
 
-    [Parameter]
-    public ushort Maximum { get; set; }
+	[Parameter]
+	public required string? Hint { get; set; }
 
-    [Parameter]
-    public string? CounterCssClass { get; set; }
+	[Parameter]
+	public required string Value { get; set; }
 
-    [Parameter]
-    public int? Cols { get; set; }
+	[Parameter]
+	public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>
-    /// Gets or sets the size the element vertically by a number of character rows.
-    /// </summary>
-    [Parameter]
-    public int? Rows { get; set; }
+	[Parameter]
+	public EventCallback<string> ValueChanged { get; set; }
 
-    Task OnUpdate(string? parameter) => ValueChanged.Invoke(Value = parameter ?? string.Empty);
+	[Parameter]
+	public required Expression<Func<string>> ValueExpression { get; set; }
 
+	[Parameter, EditorRequired]
+	public required ushort Maximum { get; set; }
+
+	[Parameter]
+	public string? CounterCssClass { get; set; }
+
+	async Task OnUpdate(string parameter)
+	{
+		await ValueChanged.Off(Value = parameter);
+		Update();
+	}
 }

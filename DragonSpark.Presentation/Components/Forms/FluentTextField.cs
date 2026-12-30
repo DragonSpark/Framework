@@ -1,8 +1,10 @@
-﻿namespace DragonSpark.Presentation.Components.Forms;
+﻿using Microsoft.FluentUI.AspNetCore.Components;
 
-public sealed class FluentTextField : Microsoft.FluentUI.AspNetCore.Components.FluentTextField
+namespace DragonSpark.Presentation.Components.Forms;
+
+public sealed class FluentTextField : FluentTextInput
 {
-	public FluentTextField() : this(DefaultSize.Default) {}
+	public FluentTextField(LibraryConfiguration configuration) : this(configuration, DefaultSize.Default) {}
 
-	public FluentTextField(byte size) => Size = size;
+	public FluentTextField(LibraryConfiguration configuration, TextInputSize size) : base(configuration) => Size = size;
 }
