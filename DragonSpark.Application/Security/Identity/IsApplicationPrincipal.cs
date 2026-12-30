@@ -24,7 +24,7 @@ public sealed class IsApplicationPrincipal : ICondition<ClaimsPrincipal>
 
 	public bool Get(ClaimsPrincipal parameter)
 	{
-		var scheme = parameter.Identity?.AuthenticationType ?? parameter.FindFirstValue(_amr);
+		var scheme = parameter.FindFirstValue(_amr) ?? parameter.Identity?.AuthenticationType;
 		var result = scheme is not null && _schemes.Contains(scheme);
 		return result;
 	}
