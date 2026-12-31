@@ -54,11 +54,11 @@
 
 @code
 {
-	readonly Switch _focus = new(), _active = new();
-	readonly Timer  _timer = new(750) { AutoReset = false };
-	Func<Task>      _tick  = null!;
-	FieldIdentifier _identifier;
+	readonly Switch _focus  = new(), _active = new();
+	readonly Timer  _timer  = new(750) { AutoReset = false };
 	string          _stored = string.Empty, _current = string.Empty;
+	Func<Task>      _tick   = null!;
+	FieldIdentifier _identifier;
 
 	protected override void OnInitialized()
 	{

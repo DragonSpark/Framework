@@ -3,10 +3,8 @@
 
 @inherits FormsComponentBase
 
-<DragonSpark.Presentation.Components.Forms.TextInput Class="w-100"
-													 Label="@Label.EmptyIfNull()"
-													 TextArea="true"
-													 Value="@Value"
+<DragonSpark.Presentation.Components.Forms.TextInput Class="@CssClass" Label="@Label.EmptyIfNull()" TextArea="true"
+													 Value="@Value.EmptyIfNull()"
 													 ValueChanged="@OnUpdate"
 													 ValueExpression="@ValueExpression"
 													 HelperText="@_helper" />
@@ -35,13 +33,13 @@
 
 	void Update()
 	{
-		_count = (ushort)Value.Length;
+		_count = (ushort)(Value?.Length ?? 0);
 		var hint = Hint.NullIfEmpty() is {} h ? $" - {h}" : string.Empty;
 		_helper = $"({_count}/{Maximum}){hint}";
 	}
 
 	[Parameter]
-	public string? Name { get; set; }
+	public required string CssClass { get; set; } = "w-100";
 
 	[Parameter]
 	public string? Label { get; set; }
@@ -50,7 +48,7 @@
 	public required string? Hint { get; set; }
 
 	[Parameter]
-	public required string Value { get; set; }
+	public required string? Value { get; set; }
 
 	[Parameter]
 	public RenderFragment? ChildContent { get; set; }
