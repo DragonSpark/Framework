@@ -13,7 +13,7 @@
 @typeparam TItem
 @typeparam TValue
 
-<SfComboBox TItem="TItem" TValue="TValue" @ref="_subject" Value="@Value" Placeholder="@Placeholder" AllowFiltering="@AllowFiltering"
+<SfComboBox TItem="TItem" TValue="TValue" @ref="_subject" Value="@Value" Placeholder="@Placeholder" AllowFiltering="@AllowFiltering" AllowCustom="@AllowCustomValues"
             CssClass="@CssClass" ShowClearButton="true" FilterType="FilterType.Contains" EnableVirtualization="@Virtualization.HasValue" Query="@_display">
     <ComboBoxTemplates TItem="TItem" HeaderTemplate="@HeaderTemplate" ItemTemplate="@ItemTemplate" />
     <SfDataManager Adaptor="Adaptors.CustomAdaptor">
@@ -34,6 +34,9 @@
 
     [Parameter]
     public required string Placeholder { get; set; }
+
+    [Parameter]
+    public bool AllowCustomValues { get; set; } = true;
 
     [Parameter]
     public required RenderFragment HeaderTemplate { get; set; }
