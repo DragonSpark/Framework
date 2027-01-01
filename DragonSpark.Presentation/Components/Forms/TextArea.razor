@@ -3,16 +3,12 @@
 
 @inherits FormsComponentBase
 
-<DragonSpark.Presentation.Components.Forms.TextInput Class="@CssClass" Label="@Label.EmptyIfNull()" TextArea="true"
+<DragonSpark.Presentation.Components.Forms.TextInput Class="@CssClass" InputClass="@InputClass" 
+													 Label="@Label.EmptyIfNull()" TextArea="true"
 													 Value="@Value.EmptyIfNull()"
 													 ValueChanged="@OnUpdate"
 													 ValueExpression="@ValueExpression"
 													 HelperText="@_helper" />
-@if (ChildContent is not null)
-{
-	@ChildContent
-}
-
 @code {
 	string _helper = string.Empty;
 	ushort _count;
@@ -20,8 +16,8 @@
 	public override async Task SetParametersAsync(ParameterView parameters)
 	{
 		var changed = parameters.DidParameterChange(nameof(Hint), Hint)
-		              || parameters.DidParameterChange(nameof(Maximum), Maximum)
-		              || parameters.DidParameterChange(nameof(Value), Value);
+					  || parameters.DidParameterChange(nameof(Maximum), Maximum)
+					  || parameters.DidParameterChange(nameof(Value), Value);
 
 		await base.SetParametersAsync(parameters).Off();
 
@@ -39,7 +35,9 @@
 	}
 
 	[Parameter]
-	public required string CssClass { get; set; } = "w-100";
+	public required string CssClass { get; set; } = "w-100 mb-0";
+	[Parameter]
+	public required string InputClass { get; set; }
 
 	[Parameter]
 	public string? Label { get; set; }
@@ -61,9 +59,6 @@
 
 	[Parameter, EditorRequired]
 	public required ushort Maximum { get; set; }
-
-	[Parameter]
-	public string? CounterCssClass { get; set; }
 
 	async Task OnUpdate(string parameter)
 	{
