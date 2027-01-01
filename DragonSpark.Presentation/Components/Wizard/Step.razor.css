@@ -77,11 +77,11 @@
 
 /* Icon Number */
 .fluent-wizard > ol > li .fluent-wizard-icon-number {
-    margin-top: calc(var(--fluent-wizard-circle-size) * -1 - 4px);
+    position: relative;
+    margin-top: calc(var(--fluent-wizard-circle-size) * -1 - 6px);
+    margin-inline: auto;
     font-size: small;
-    color: var(--accent-fill-rest);
     text-align: center;
-    align-content: center;
 }
 
 .fluent-wizard[position="top"] > ol > li .fluent-wizard-icon-number {
@@ -132,7 +132,7 @@
 }
 
 .fluent-wizard > ol > li[status='current'] ::deep .fluent-wizard-summary {
-    color: var(--accent-fill-rest);
+    color: black;
 }
 
 .fluent-wizard > ol > li[status='next'] ::deep .fluent-wizard-summary {

@@ -1,29 +1,29 @@
+@using MatBlazor
 @using Microsoft.FluentUI.AspNetCore.Components
-
 <div class="fluent-wizard-buttons" border-inside="@Border.HasFlag(WizardBorder.Inside)">
-    @if (ButtonTemplate is not null)
-    {
-        @ButtonTemplate
-    }
-    else
-    {
-        <ButtonContainerComponent>
-            @if (context.Previous is {} previous)
-            {
-                <FluentButton Appearance="ButtonAppearance.Default" OnClick="@previous.Action" Disabled="@context.Active">@previous.Text</FluentButton>
-            }
+	@if (ButtonTemplate is not null)
+	{
+		@ButtonTemplate
+	}
+	else
+	{
+		<ButtonContainerComponent>
+			@if (context.Previous is {} previous)
+			{
+				<MatButton OnClick="@previous.Action" Disabled="@context.Active">@previous.Text</MatButton>
+			}
 
-            <span style="margin-right: 10px"></span>
+			<span style="margin-right: 10px"></span>
 
-            <FluentButton Appearance="@ButtonAppearance.Primary" OnClick="@context.Next.Action" Disabled="@context.Active">@context.Next.Text</FluentButton>
-        </ButtonContainerComponent>
-    }
+			<MatButton Unelevated="true" OnClick="@context.Next.Action" Disabled="@context.Active">@context.Next.Text</MatButton>
+		</ButtonContainerComponent>
+	}
 </div>
 
 @code {
-    [Parameter]
-    public WizardBorder Border { get; set; }
+	[Parameter]
+	public WizardBorder Border { get; set; }
 
-    [Parameter]
-    public RenderFragment? ButtonTemplate { get; set; }
+	[Parameter]
+	public RenderFragment? ButtonTemplate { get; set; }
 }
