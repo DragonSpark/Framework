@@ -126,7 +126,7 @@
 
 /* Summary */
 .fluent-wizard > ol > li ::deep .fluent-wizard-summary {
-    margin-block-start: 4px;
+    margin-block-start: 0px;
     margin-block-end: 0;
     font-size: smaller;
 }

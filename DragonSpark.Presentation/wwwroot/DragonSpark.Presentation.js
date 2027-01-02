@@ -19,15 +19,16 @@ window.scrollToElementId = (elementId) => {
 		return false;
 	}
 
-	element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
 	const offset = window.innerHeight / 4;
-	
-	setTimeout(() => window.scrollBy({ top: -offset, behavior: 'smooth' }), 150);
+	const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+	const targetPosition = elementPosition - offset;
+	window.scrollTo({
+		top: targetPosition,
+		behavior: 'smooth'
+	});
 
 	return true;
 };
-
 
 window.applyLocationHash = () => {
 	var current = window.location.hash;
