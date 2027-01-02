@@ -1,0 +1,17 @@
+﻿@inject IJSRuntime Runtime
+
+<div style="display: contents" @onfocusin="@SelectNumericInput">
+	@ChildContent
+</div>
+
+@code {
+
+	[Parameter]
+	public required RenderFragment ChildContent { get; set; }
+
+	Task SelectNumericInput()
+		=> Runtime.InvokeVoidAsync("eval",
+		                           "requestAnimationFrame(() => document.activeElement?.tagName === 'INPUT' && document.activeElement.select())")
+		          .AsTask();
+
+}

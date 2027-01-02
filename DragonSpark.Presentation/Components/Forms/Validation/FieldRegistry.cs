@@ -11,11 +11,6 @@ public sealed class FieldRegistry
 
 	public FieldRegistry(Dictionary<string, FieldIdentifier> identifiers) => _identifiers = identifiers;
 
-	/*public void Clear(Expression<Func<object?>> identifier)
-	{
-		_identifiers.Remove(identifier.ToString());
-	}*/
-
 	public FieldIdentifier Register<T>(Expression<Func<T>> identifier)
 	{
 		var key = identifier.ToString();
@@ -30,24 +25,16 @@ public sealed class FieldRegistry
 		return _identifiers.TryGetValue(key, out var existing) ? existing : Add(key, new(model, path));
 	}
 
+	public void Clear(Expression identifier)
+	{
+		_identifiers.Remove(identifier.ToString());
+	}
+
 	FieldIdentifier Add(string key, FieldIdentifier identifier)
 	{
 		_identifiers.Add(key, identifier);
 		return identifier;
 	}
-
-	/*public bool HasErrors()
-	{
-		foreach (var identifier in _identifiers.Values)
-		{
-			if (_context.GetValidationMessages(identifier).AsValueEnumerable().Any())
-			{
-				return true;
-			}
-		}
-
-		return false;
-	}*/
 
 	public void Clear()
 	{

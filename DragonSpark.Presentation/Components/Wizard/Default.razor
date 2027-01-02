@@ -3,7 +3,7 @@
 @using Microsoft.FluentUI.AspNetCore.Components
 @using Microsoft.FluentUI.AspNetCore.Components.Utilities
 
-@inherits FluentComponentBase
+@inherits ExtendedComponentBase
 @implements IResult<WizardButtonTemplateInput>
 
 <CascadingValue Value="this" IsFixed="true">
@@ -107,7 +107,7 @@
     public WizardBorder Border { get; set; } = WizardBorder.None;
 
     /// <summary>
-    /// Display a number on each step icon. Can be overridden by the step <see cref="FluentWizardStep.DisplayStepNumber"/> property.
+    /// Display a number on each step icon. Can be overridden by the step <see cref="Microsoft.FluentUI.AspNetCore.Components.FluentWizardStep.DisplayStepNumber"/> property.
     /// </summary>
     [Parameter]
     public WizardStepStatus DisplayStepNumber { get; set; } = WizardStepStatus.None;

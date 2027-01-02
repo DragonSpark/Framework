@@ -13,52 +13,52 @@
 @using DragonSpark.Presentation.Environment.Browser.Document
 
 <MatTextField TValue="string"
-    Id="@Id"
-    RefBack="@RefBack"
-    Value="@Current"
-    ValueChanged="OnCommit"
-    ValidationDisabled="true"
-    InputAttributes="@InputAttributes"
-    Attributes="@Attributes"
-    Class="@Class"
-    Style="@Style"
-    ChildContent="@ChildContent"
-    IconOnClick="@IconOnClick"
-    OnFocus="@HandleOnFocus"
-    OnFocusOut="@HandleFocusOut"
-    OnKeyPress="@OnKeyPress"
-    OnKeyDown="@KeyDown"
-    OnKeyUp="@KeyUp"
-    OnInput="@Input"
-    Label="@Label"
-    Icon="@Icon"
-    IconTrailing="@IconTrailing"
-    Box="@Box"
-    TextArea="@TextArea"
-    Dense="@Dense"
-    Outlined="@Outlined"
-    Disabled="@Disabled"
-    ReadOnly="@ReadOnly"
-    FullWidth="@FullWidth"
-    Required="@Required"
-    HelperText="@HelperText"
-    HelperTextPersistent="@HelperTextPersistent"
-    HelperTextValidation="@HelperTextValidation"
-    PlaceHolder="@PlaceHolder"
-    HideClearButton="@HideClearButton"
-    Type="@Type"
-    InputClass="@InputClass"
-    InputStyle="@InputStyle"
-    Format="@Format"
-    />
+	Id="@Id"
+	RefBack="@RefBack"
+	Value="@Current"
+	ValueChanged="OnCommit"
+	ValidationDisabled="true"
+	InputAttributes="@InputAttributes"
+	Attributes="@Attributes"
+	Class="@Class"
+	Style="@Style"
+	ChildContent="@ChildContent"
+	IconOnClick="@IconOnClick"
+	OnFocus="@HandleOnFocus"
+	OnFocusOut="@HandleFocusOut"
+	OnKeyPress="@OnKeyPress"
+	OnKeyDown="@KeyDown"
+	OnKeyUp="@KeyUp"
+	OnInput="@Input"
+	Label="@Label"
+	Icon="@Icon"
+	IconTrailing="@IconTrailing"
+	Box="@Box"
+	TextArea="@TextArea"
+	Dense="@Dense"
+	Outlined="@Outlined"
+	Disabled="@Disabled"
+	ReadOnly="@ReadOnly"
+	FullWidth="@FullWidth"
+	Required="@Required"
+	HelperText="@HelperText"
+	HelperTextPersistent="@HelperTextPersistent"
+	HelperTextValidation="@HelperTextValidation"
+	PlaceHolder="@PlaceHolder"
+	HideClearButton="@HideClearButton"
+	Type="@Type"
+	InputClass="@InputClass"
+	InputStyle="@InputStyle"
+	Format="@Format"
+	/>
 
 @code
 {
-	readonly Switch _focus = new(), _active = new();
-	readonly Timer  _timer = new(750) { AutoReset = false };
-	Func<Task>      _tick  = null!;
-	FieldIdentifier _identifier;
+	readonly Switch _focus  = new(), _active = new();
+	readonly Timer  _timer  = new(750) { AutoReset = false };
 	string          _stored = string.Empty, _current = string.Empty;
+	Func<Task>      _tick   = null!;
+	FieldIdentifier _identifier;
 
 	protected override void OnInitialized()
 	{
@@ -86,122 +86,122 @@
 	[Parameter]
 	public required Expression<Func<string>> ValueExpression { get; set; }
 
-    string Current => _active ? _stored : Value;
+	string Current => _active ? _stored : Value;
 
-    Task HandleOnFocus(FocusEventArgs parameter)
-    {
-        _stored = _current = Value;
-        _active.Up();
-        _focus.Up();
-        return OnFocus.Invoke(parameter);
-    }
+	Task HandleOnFocus(FocusEventArgs parameter)
+	{
+		_stored = _current = Value;
+		_active.Up();
+		_focus.Up();
+		return OnFocus.Invoke(parameter);
+	}
 
-    Task KeyUp(KeyboardEventArgs parameter)
-    {
-        switch (parameter.Key)
-        {
-            case "Tab":
-            case "Control":
-            case "Alt":
-            case "Shift":
-            case "ArrowUp":
-            case "ArrowDown":
-            case "ArrowLeft":
-            case "ArrowRight":
-            case "Home":
-            case "End":
-            case "PageUp":
-            case "PageDown":
-            case "Insert":
-                break;
-            case "Enter":
-                _timer.Stop();
-                break;
-            default:
-                if (parameter is { AltKey: false })
-                {
-                    _timer.Stop();
-                    _timer.Start();
-                    _active.Up();
-                    return OnKeyUp.Invoke(parameter);
-                }
-                break;
-        }
-        return Task.CompletedTask;
-    }
+	Task KeyUp(KeyboardEventArgs parameter)
+	{
+		switch (parameter.Key)
+		{
+			case "Tab":
+			case "Control":
+			case "Alt":
+			case "Shift":
+			case "ArrowUp":
+			case "ArrowDown":
+			case "ArrowLeft":
+			case "ArrowRight":
+			case "Home":
+			case "End":
+			case "PageUp":
+			case "PageDown":
+			case "Insert":
+				break;
+			case "Enter":
+				_timer.Stop();
+				break;
+			default:
+				if (parameter is { AltKey: false })
+				{
+					_timer.Stop();
+					_timer.Start();
+					_active.Up();
+					return OnKeyUp.Invoke(parameter);
+				}
+				break;
+		}
+		return Task.CompletedTask;
+	}
 
-    Task KeyDown(KeyboardEventArgs parameter)
-    {
-        _timer.Stop();
-        _focus.Up();
-        return parameter.Key switch
-        {
-            "Enter" => OnCommit(_current),
-            _ => OnKeyDown.Invoke(parameter)
-        };
-    }
+	Task KeyDown(KeyboardEventArgs parameter)
+	{
+		_timer.Stop();
+		_focus.Up();
+		return parameter.Key switch
+		{
+			"Enter" => OnCommit(_current),
+			_ => OnKeyDown.Invoke(parameter)
+		};
+	}
 
-    Task Input(ChangeEventArgs parameter)
-    {
-        _current = parameter.Value?.ToString() ?? string.Empty;
-        return OnInput.Invoke(parameter);
-    }
+	Task Input(ChangeEventArgs parameter)
+	{
+		_current = parameter.Value?.ToString() ?? string.Empty;
+		return OnInput.Invoke(parameter);
+	}
 
-    Task OnCommit(string parameter)
-    {
-        _timer.Stop();
-        _current = _stored = parameter;
-        return EndEdit();
-    }
+	Task OnCommit(string parameter)
+	{
+		_timer.Stop();
+		_current = _stored = parameter;
+		return EndEdit();
+	}
 
-    async Task EndEdit()
-    {
-        await Commit().On();
-        if (_focus.Down())
-        {
-            await Task.Delay(250, Stop).On();
-            await Focus.Off(new(RefBack.Current, Stop));
-        }
-    }
+	async Task EndEdit()
+	{
+		await Commit().On();
+		if (_focus.Down())
+		{
+			await Task.Delay(250, Stop).On();
+			await Focus.Off(new(RefBack.Current, Stop));
+		}
+	}
 
-    async Task Commit()
-    {
-        if (Value != _current)
-        {
-            Value = _current;
-            await ValueChanged.On(Value);
-            EditContext.Account()?.NotifyFieldChanged(in _identifier);
-            await Updated.Off();
-        }
-    }
+	async Task Commit()
+	{
+		if (Value != _current)
+		{
+			Value = _current;
+			await ValueChanged.On(Value);
+			EditContext.Account()?.NotifyFieldChanged(in _identifier);
+			await Updated.Off();
+		}
+	}
 
-    void OnTick(object? _, ElapsedEventArgs __)
-    {
-        InvokeAsync(_tick);
-    }
+	void OnTick(object? _, ElapsedEventArgs __)
+	{
+		InvokeAsync(_tick);
+	}
 
-    Task Tick() => EndEdit();
+	Task Tick() => EndEdit();
 
-    async Task HandleFocusOut(FocusEventArgs parameter)
-    {
-        if (Receiver.Account()?.Active ?? false)
-        {
-            _active.Up();
-            _focus.Up();
-            await Commit();
-        }
-        else if (_active.Down())
-        {
-            _timer.Stop();
-        }
+	async Task HandleFocusOut(FocusEventArgs parameter)
+	{
+		if (Receiver.Account()?.Active ?? false)
+		{
+			_active.Up();
+			_focus.Up();
+			await Commit();
+		}
+		else if (_active.Down())
+		{
+			_timer.Stop();
+		}
 
-        await OnFocusOut.Off(parameter);
-    }
+		await OnFocusOut.Off(parameter);
+	}
 
-    public void Dispose()
-    {
-	    _timer.Elapsed -= OnTick;
-        _timer.Stop();
-        _timer.Dispose();
-    }
+	public void Dispose()
+	{
+		_timer.Elapsed -= OnTick;
+		_timer.Stop();
+		_timer.Dispose();
+	}
 }
